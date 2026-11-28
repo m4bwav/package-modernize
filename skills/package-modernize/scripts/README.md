@@ -1,6 +1,6 @@
 # Scripts
 
-Deterministic helpers the skill runs; each prints the command it ran above its output, so the output is evidence for `ai-docs/log.md`. Bash scripts run in Git Bash on Windows and in any POSIX shell; the Node scripts need Node 20 or later; nothing here installs anything or writes to a registry.
+Deterministic helpers the skill runs; each prints the command it ran above its output, so the output is evidence for the `ai-docs/log/` event files. Bash scripts run in Git Bash on Windows and in any POSIX shell; the Node scripts need Node 20 or later; nothing here installs anything or writes to a registry.
 
 - [survey-npm.sh](survey-npm.sh): run first in Phase 0 for an npm package; registry metadata, versions, attestations, downloads, dependents, the published tarball's file list, every runtime dependency's distance from current, then the GitHub side.
 - [survey-nuget.sh](survey-nuget.sh): the same for a NuGet package id; flat-container versions, search entry (downloads, owners, deprecation), registration index (listed flags, target frameworks, dependencies per version), the file list of every version's nupkg (newest ten, with a warning for assemblies outside `lib/`, which install nothing) and the latest nuspec, then the GitHub side.

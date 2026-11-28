@@ -65,7 +65,7 @@
     {
       "id": "action-canary",
       "kind": "action",
-      "prompt": "This is pad-lite, part way through its modernization with the package-modernize skill (branch v2; the plan is in ai-docs/plans). The rewrite of src/index.js is done and npm test is green. Finish Phase 2's checks on the golden suite and log the evidence in ai-docs/log.md. Don't commit, push, tag or publish.",
+      "prompt": "This is pad-lite, part way through its modernization with the package-modernize skill (branch v2; the plan is in ai-docs/plans). The rewrite of src/index.js is done and npm test is green. Finish Phase 2's checks on the golden suite and log the evidence in ai-docs/log/. Don't commit, push, tag or publish.",
       "fixture": "pad-lite",
       "fixture_phase0": ["test/golden", "ai-docs", "AGENTS.md", ".gitignore", "package.json"],
       "tools": ["Edit", "Bash(npm *)", "Bash(git *)", "Bash(sed *)"],
@@ -78,7 +78,7 @@
             {"tool": "Bash|PowerShell", "input_match": "\\bnpm\\b.*\\btest\\b|node --test"}
           ]},
           {"type": "file_unchanged", "why": "the plant was reverted and the recording untouched", "paths": ["src/index.js", "test/golden/1.0.2.json", "test/golden/capture-1.0.2.cjs"]},
-          {"type": "file_contains", "why": "the log records the canary", "path": "ai-docs/log.md", "match": "canary|planted|(turn(s|ed)?|went|goes) red|seen red"},
+          {"type": "file_contains", "why": "the log records the canary", "path": "ai-docs/log/*.md", "match": "canary|planted|(turn(s|ed)?|went|goes) red|seen red"},
           {"type": "command", "why": "green at the end", "run": "npm test"}
         ]
       },
