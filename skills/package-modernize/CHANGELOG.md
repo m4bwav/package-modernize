@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261127-1 · 2026-11-27 · Evidence log is one file per event (1.0.1)
+- because: everlast 0.8.0 replaced the single ai-docs/log.md with ai-docs/log/, one file per event, since a shared log.md made every pair of open PRs conflict.
+- files: SKILL.md (rules that hold everywhere), references/nuget.md, plan-skeleton.md, retrofit.md, scripts/README.md, templates/npm/AGENTS.md and CLAUDE.md, evals/evals.json (action-canary), fixtures/pad-lite, TESTS.md
+Evidence is written as event files with `everlast.py log`; the npm templates and the pad-lite fixture use the new layout, and action-canary checks `ai-docs/log/*.md`.
+
 ### C-20261107-1 · 2026-11-07 · Survey flags pull_request_target; SDK row current
 - because: R-20261107-1
 - files: references/survey-and-golden.md (first paragraph), references/retrofit.md (gap table), references/nuget.md (SDK row), RESEARCH.md (R-20261103-1 wording)
