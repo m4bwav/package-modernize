@@ -17,6 +17,8 @@ The skill is [skills/package-modernize/SKILL.md](skills/package-modernize/SKILL.
 
 ## Install (Claude Code)
 
+New to this? Start with [Getting started](https://github.com/m4bwav/package-modernize/wiki/Getting-Started). You need [Git](https://github.com/m4bwav/package-modernize/wiki/Install-Git) (with Bash), the [GitHub CLI](https://github.com/m4bwav/package-modernize/wiki/Install-GitHub-CLI), [Python](https://github.com/m4bwav/package-modernize/wiki/Install-Python) and [Node](https://github.com/m4bwav/package-modernize/wiki/Install-Node); NuGet packages also need [.NET](https://github.com/m4bwav/package-modernize/wiki/Install-DotNet).
+
 As a plugin, from a clone:
 
 ```
