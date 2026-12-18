@@ -13,9 +13,9 @@
   "source": null,
   "topic": "modernizing and re-releasing old published libraries: npm, NuGet, PyPI, crates.io, Maven Central and Go registry mechanics (trusted publishing, staged or gated publishing, provenance, deprecation, audit tooling), TypeScript and .NET library packaging defaults, and how AI agents modernize legacy libraries safely",
   "tier": "fast",
-  "interval_days": 3.75,
-  "last_checked": "2026-11-20",
-  "next_due": "2026-11-25",
+  "interval_days": 3,
+  "last_checked": "2026-12-18",
+  "next_due": "2026-12-21",
   "verify_at_use": false,
   "volatile_claims": [
     {
@@ -30,21 +30,10 @@
     }
   ],
   "contradiction": null,
-  "events": [
-    {
-      "date": "2026-12-02",
-      "label": "pull-request-target-default-block",
-      "settle_days": 2.0
-    },
-    {
-      "date": "2026-12-02",
-      "label": "pull_request_target-block",
-      "settle_days": 2.0
-    }
-  ],
+  "events": [],
   "streak": {
     "quiet": 0,
-    "pinned_min": 0,
+    "pinned_min": 1,
     "pinned_max": 0,
     "vau_quiet": 0
   },
@@ -108,12 +97,18 @@
       "m": 0.15,
       "interval_after": 3.75,
       "note": "Node 27 alpha npm 12.2.2, PolinRider note; cost: searches 1 · fetches 4 · tool calls 8"
+    },
+    {
+      "date": "2026-12-18",
+      "m": 0.35,
+      "interval_after": 3,
+      "note": "Node 26.15 LTS bundles npm 11.21.3: release.yml exact npm step removable (left for Mark); TS7 still blocked; cost: searches 3 · fetches 2 · tool calls 6"
     }
   ],
   "counts": {
     "learnings": 146,
     "changes": 51,
-    "research": 16,
+    "research": 17,
     "tests": 6
   },
   "consolidate_every": 25,
