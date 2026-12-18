@@ -24,10 +24,10 @@ Topic: modernizing and re-releasing old published libraries: npm, NuGet, PyPI, c
 - Does Dependabot update `packages.lock.json` for NuGet, and what does "supported versions <=6.12.0" mean on its ecosystems page?
 - PyPI: is un-yank possible, and how long does the JSON API take to show a new release?
 - crates.io: how soon does a published version appear in the sparse index?
-- When will TypeScript 7 be accepted by xo, so the held Dependabot major can be released? Still open 2026-10-23 (typescript-eslint 8.72.0 caps below 6.1; a TypeScript 7.1 with the programmatic API is rumoured for November).
+- When will TypeScript 7 be accepted by xo, so the held Dependabot major can be released? Still open 2026-12-18 (typescript-eslint issue 12518 still reports the `<6.1.0` peer range); was open 2026-10-23 (typescript-eslint 8.72.0 caps below 6.1; a TypeScript 7.1 with the programmatic API is rumoured for November).
 - Should the skill's release path adopt `npm stage` tooling such as release-it's `stage: true`, or keep the plain `npm version` ritual? Partly answered 2026-10-11: keep the ritual; review the stage with Drydock or review-npm-stage's `collect` (R-20261011-3).
 - Does an approved stage-only publish validate a new trusted publisher configuration before its 48-hour expiry? The docs do not say (R-20261011-1).
-- Does Node 26 bump its bundled npm to 11.21+ or 12.x at the 2026-10-28 LTS switch? If so, release.yml's exact npm install can go (R-20261023-1).
+- Answered 2026-12-18 (R-20261218-1): Node 26.15.0 LTS (2026-12-07) bundles npm 11.21.3, so release.yml's exact `npm@11.21.0` install can go once the job pins `node-version: 26.15` or newer. Not changed here: it is a release-workflow edit, left for the maintainer.
 - Answered 2026-10-11: release.yml uses the opt-in dist-tag permission to fix `next` after a release (maintainer's ruling; C-20261011-4).
 
 ## Search plan
@@ -66,6 +66,13 @@ Testing (how work on this subject is verified, and how skills for it are tuned):
 Best sources (primary first): docs.npmjs.com and github.blog/changelog; learn.microsoft.com (NuGet, .NET) and devblogs.microsoft.com/dotnet; docs.pypi.org and packaging.python.org; crates.io docs (Svelte source in rust-lang/crates.io when the page is script-rendered) and the Cargo book; central.sonatype.org; go.dev; docs.github.com; the action repositories' releases pages; skills.sh and the MCP registry for tooling. Sources that proved noisy: SEO listicles on "npm best practices"; the 2022 OpenSSF npm guide (predates trusted publishing; its URL now 404s); summaries of learn.microsoft.com pages (read the page).
 
 ## Findings log
+
+### R-20261218-1 · 2026-12-18 · Node 26 LTS now bundles npm 11.21.3; TS 7 still blocked in typescript-eslint; quiet elsewhere
+- Summary: nodejs.org/dist/index.json: v26.15.0 (2026-12-07) and v26.15.1 (12-17) LTS bundle npm 11.21.3, the first LTS npm that runs dist-tag over OIDC; v27 alphas bundle npm 12.2.3. This answers the R-20261023-1 question: the template's `npm install --global npm@11.21.0` step in release.yml (and its zizmor note) can be dropped when the job runs Node 26.15+. Kept as a recommendation because it edits a release workflow. npm: no trusted- or staged-publishing changelog entry after 2026-09-30 found; the bypass-2FA direct-publish removal is still targeted for January 2027 (R-20260926-1). Practice: November phishing of eslint-config-prettier maintainers is another token-theft case (already covered by the trusted-publishing advice). typescript-eslint still caps TypeScript below 6.1 (issue 12518), so xo stays on TS 6. Tooling and testing: not searched beyond this; nothing new seen.
+- Track: subject, practice
+- Sources: https://nodejs.org/dist/index.json ; https://github.com/typescript-eslint/typescript-eslint/issues/12518 ; https://github.blog/changelog/2026-09-18-stage-only-npm-tokens-for-safer-automation
+- Magnitude: 0.35 (a template step can be dropped; recommendation)
+- Applied: C-20261218-1 (research only; template unchanged)
 
 ### R-20261120-1 · 2026-11-20 · Quiet: Node 27 alpha has npm 12.2.2; PolinRider case
 - Summary: nodejs.org/dist/index.json: v27.0.0-alpha (11-12, 11-16) bundles npm 12.2.2; v26.13.1 LTS (11-10) still bundles npm 11.20.0, so release.yml's exact npm install stays (R-20261023-1 open). Practice: Sonatype's PolinRider (2026-11-03), 12 malicious releases across 10 hijacked, long-dormant npm packages with an Ethereum-fetched second stage: a dated case for retiring old tokens and moving dormant packages to trusted publishing. GitHub changelog 11-17..20: nothing on npm or Packages (pages 2-3 for 11-15..16 not fetched). Testing: publint still 0.3.25. Tooling: not searched.
