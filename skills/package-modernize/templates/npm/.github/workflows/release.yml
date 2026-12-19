@@ -260,14 +260,12 @@ jobs:
     steps:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 24
+          # Node 26.15+ bundles npm 11.21.3; npm runs dist-tag over OIDC from 11.21.0.
+          node-version: '26.15'
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      # npm runs dist-tag over OIDC from 11.21.0 (12.2.0 on the 12 line); no Node release bundles it yet (2026-10-11).
-      - name: npm 11.21.0, the first 11.x that runs dist-tag over OIDC
-        run: |
-          npm install --global --ignore-scripts npm@11.21.0
-          npm --version
+      - name: npm version (11.21.0 or newer runs dist-tag over OIDC)
+        run: npm --version
       - name: Wait until the maintainer's approval makes the version live (up to 2 hours)
         env:
           PACKAGE: '{{PACKAGE}}'
