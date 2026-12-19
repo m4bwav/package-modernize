@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261218-2 · 2026-12-18 · npm release.yml: next-tag job runs on Node 26.15, fixed npm install dropped
+- because: R-20261218-1; maintainer's ruling 2026-12-18 (drop the pin, require Node 26.15 or newer)
+- files: templates/npm/.github/workflows/release.yml (next-tag job); references/npm.md (the `next` rule)
+- Node 26.15.0 LTS bundles npm 11.21.3, so the `npm install --global npm@11.21.0` step goes and the job pins `node-version: '26.15'`. Repositories already modernized pick this up with their next release PR.
+
 ### C-20261218-1 · 2026-12-18 · Node 26 LTS bundles npm 11.21.3 (research only)
 - because: R-20261218-1
 - files: RESEARCH.md (Open questions, Findings log)

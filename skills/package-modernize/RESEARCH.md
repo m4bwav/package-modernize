@@ -27,7 +27,7 @@ Topic: modernizing and re-releasing old published libraries: npm, NuGet, PyPI, c
 - When will TypeScript 7 be accepted by xo, so the held Dependabot major can be released? Still open 2026-12-18 (typescript-eslint issue 12518 still reports the `<6.1.0` peer range); was open 2026-10-23 (typescript-eslint 8.72.0 caps below 6.1; a TypeScript 7.1 with the programmatic API is rumoured for November).
 - Should the skill's release path adopt `npm stage` tooling such as release-it's `stage: true`, or keep the plain `npm version` ritual? Partly answered 2026-10-11: keep the ritual; review the stage with Drydock or review-npm-stage's `collect` (R-20261011-3).
 - Does an approved stage-only publish validate a new trusted publisher configuration before its 48-hour expiry? The docs do not say (R-20261011-1).
-- Answered 2026-12-18 (R-20261218-1): Node 26.15.0 LTS (2026-12-07) bundles npm 11.21.3, so release.yml's exact `npm@11.21.0` install can go once the job pins `node-version: 26.15` or newer. Not changed here: it is a release-workflow edit, left for the maintainer.
+- Answered 2026-12-18 (R-20261218-1): Node 26.15.0 LTS (2026-12-07) bundles npm 11.21.3, so release.yml's exact `npm@11.21.0` install can go once the job pins `node-version: 26.15` or newer. Applied 2026-12-18 on the maintainer's ruling (C-20261218-2).
 - Answered 2026-10-11: release.yml uses the opt-in dist-tag permission to fix `next` after a release (maintainer's ruling; C-20261011-4).
 
 ## Search plan
