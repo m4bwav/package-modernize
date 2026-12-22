@@ -130,6 +130,7 @@ The first twelve entries were seeded on 2026-09-25 from the three runs that prec
 
 ### L-170 · 2026-10-11 · The Claude directory reads a plugin's icon from `plugin.json`, not from a file it finds (`plugin-json-icon-field`)
 - Trigger: every card in the directory portal, the two live listings included, showed a letter placeholder; the page's `GetPluginSubmissionIconPreview` calls returned 404. All 13 submitted repositories still held `.claude-plugin/icon.png`, which the portal had picked up on its own when they were submitted (2026-10-03/04), but none set the `icon` field.
+- Hypothesis: the portal looks for an icon file once, at submission; every later view reads the field in the manifest.
 - Rule: a plugin sets `"icon": "./.claude-plugin/icon.png"` in `.claude-plugin/plugin.json` (references/readme-images.md, "The icon"). No version bump is needed for the directory: it scans each new commit on the tracked branch as a new version; a live listing changes only once that version is published.
 - Evidence: the 13 pull requests of 2026-10-11 titled "plugin.json names the listing icon for the Claude directory"; `claude plugin validate --strict` 2.1.281 passed on each with the field set
 - Scope: global (every Claude Code plugin the run touches)
@@ -137,6 +138,7 @@ The first twelve entries were seeded on 2026-09-25 from the three runs that prec
 
 ### L-169 · 2026-10-11 · Every package gets an icon, whether or not its registry shows one (`icon-for-every-package`)
 - Trigger: the maintainer asked that the system generate an icon for every package, for catalogs and anywhere else a default graphic is needed. L-070 had scoped the icon to registries that display one (NuGet), so npm, PyPI and plugin runs shipped without one, and catalog submissions had nothing to upload.
+- Hypothesis: the rule asked what a registry shows, not where else a picture is needed.
 - Rule: Phase 0 notes the icon, the plan decides it, Phase 2 makes a 512 by 512 master in `.github/images/icon.png` (`scripts/make-icon.py --size 512`, or the maintainer's image tools) and a copy at each size a registry or catalog asks for; NuGet keeps its packed 128 by 128 `icon.png` (references/readme-images.md, "The icon").
 - Evidence: C-20261011-3; `make-icon.py` without `--size` still writes the same bytes as before for `--text "{ }"` and `--picture image`.
 - Scope: global (every package the run touches; the maintainer's overlay can opt out)
@@ -144,6 +146,7 @@ The first twelve entries were seeded on 2026-09-25 from the three runs that prec
 
 ### L-171 · 2026-11-08 · Adding JSR to an npm package: explicit types on exported consts, and node_modules for npm deps (`jsr-from-release-yml`)
 - Trigger: the JSR chain added JSR publishing to five modernized npm packages. `npx jsr publish --dry-run` flagged `export const PRNG = Object.freeze({...} as const)` as a slow type (missing explicit type); markdown-plain-link-replacer's dry run failed with "Could not find ... in a node_modules folder" because the jsr CLI runs Deno with `--unstable-byonm`.
+- Hypothesis: JSR publishes the TypeScript source itself, so it checks types and dependencies that an npm build hides.
 - Rule: `jsr.json` exports `./src/index.ts`, excludes `src/cli.ts`; an exported const object gets an explicit `Readonly<{...}>` type (never `--allow-slow-types`); a package with npm dependencies runs `npm ci --ignore-scripts` before the JSR publish or dry run, and maps them in jsr.json `imports` to `npm:` specifiers. release.yml gets a `jsr` job (`needs: [build, publish]`, `id-token: write`, version copied from package.json, `publish --allow-dirty`), ci.yml a dry-run job in the `ci` gate. OIDC publishing needs the package created on jsr.io and linked to the repository by the maintainer first. A build-time constant (`PACKAGE_VERSION`) is absent in the JSR copy.
 - Evidence: seeded-random-utilities#32, get-title-at-url#39, is-an-image-url#39, replace-string-at-position#14, markdown-plain-link-replacer#25 (2026-11-08); universe-generator-ts did the same before its 1.0.0.
 - Scope: global (npm packages written in TypeScript)
