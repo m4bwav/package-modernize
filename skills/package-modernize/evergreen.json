@@ -14,18 +14,18 @@
   "topic": "modernizing and re-releasing old published libraries: npm, NuGet, PyPI, crates.io, Maven Central and Go registry mechanics (trusted publishing, staged or gated publishing, provenance, deprecation, audit tooling), TypeScript and .NET library packaging defaults, and how AI agents modernize legacy libraries safely",
   "tier": "fast",
   "interval_days": 3,
-  "last_checked": "2026-12-18",
-  "next_due": "2026-12-21",
+  "last_checked": "2026-12-21",
+  "next_due": "2026-12-24",
   "verify_at_use": false,
   "volatile_claims": [
     {
       "claim": "GitHub bills private repositories' hosted minutes and storage (Free 2,000 min and 500 MB, Pro 3,000 and 1 GB), self-hosted runner minutes are free, and the $0.002-a-minute self-hosted fee announced for 2026-03-01 is still postponed (references/private-repo-ci.md)",
-      "checked": "2026-11-03",
+      "checked": "2026-12-21",
       "recheck_days": 30.0
     },
     {
       "claim": "npm trusted publishing and provenance accept only GitHub-hosted runners (references/private-repo-ci.md)",
-      "checked": "2026-11-03",
+      "checked": "2026-12-21",
       "recheck_days": 30.0
     }
   ],
@@ -33,7 +33,7 @@
   "events": [],
   "streak": {
     "quiet": 0,
-    "pinned_min": 1,
+    "pinned_min": 2,
     "pinned_max": 0,
     "vau_quiet": 0
   },
@@ -103,12 +103,18 @@
       "m": 0.35,
       "interval_after": 3,
       "note": "Node 26.15 LTS bundles npm 11.21.3: release.yml exact npm step removable (left for Mark); TS7 still blocked; cost: searches 3 · fetches 2 · tool calls 6"
+    },
+    {
+      "date": "2026-12-21",
+      "m": 0.4,
+      "interval_after": 3,
+      "note": "Dependabot alerts pause on inactive repos (survey), npm bypass-2FA end 2027-02-28, TS 7.1 API but xo still on 6, .NET 11 GA, PyPI and crates.io rules; cost: searches 3 · fetches 45 · tool calls 18"
     }
   ],
   "counts": {
     "learnings": 146,
     "changes": 51,
-    "research": 17,
+    "research": 18,
     "tests": 6
   },
   "consolidate_every": 25,

@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · Alerts that are off are not zero; npm token deadline; versions and registry rules current
+- because: R-20261221-1
+- files: scripts/survey-github.sh (alerts switched on), references/survey-and-golden.md (first paragraph), references/npm.md (Language and build; No alerts), references/security.md (Publishing), references/retrofit.md (gap table), references/nuget.md (Target frameworks, SDK), references/pypi.md (Build and check), references/crates.md (Survey), references/private-repo-ci.md (date), RESEARCH.md
+- The survey now says that GitHub archives the alerts of a repository without a push for a year, and that they come back with the first push. The rest are dates and versions the references quoted.
+
 ### C-20261218-2 · 2026-12-18 · npm release.yml: next-tag job runs on Node 26.15, fixed npm install dropped
 - because: R-20261218-1; maintainer's ruling 2026-12-18 (drop the pin, require Node 26.15 or newer)
 - files: templates/npm/.github/workflows/release.yml (next-tag job); references/npm.md (the `next` rule)
