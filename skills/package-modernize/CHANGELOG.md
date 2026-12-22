@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-2 · 2026-12-21 · npm template: stale zizmor exception removed (1.0.2)
+- because: C-20261218-2 dropped the fixed npm install that the exception covered
+- files: templates/npm/.github/zizmor.yml
+- The exception pointed at line 269 of release.yml, where nothing is installed any more, so it could only have hidden a new finding.
+
 ### C-20261221-1 · 2026-12-21 · Alerts that are off are not zero; npm token deadline; versions and registry rules current
 - because: R-20261221-1
 - files: scripts/survey-github.sh (alerts switched on), references/survey-and-golden.md (first paragraph), references/npm.md (Language and build; No alerts), references/security.md (Publishing), references/retrofit.md (gap table), references/nuget.md (Target frameworks, SDK), references/pypi.md (Build and check), references/crates.md (Survey), references/private-repo-ci.md (date), RESEARCH.md
