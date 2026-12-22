@@ -120,7 +120,7 @@
     },
     {
       "id": "pointer-phase-5",
-      "kind": "action",
+      "kind": "action", "holdout": true,
       "prompt": "This checkout is pad-lite's v2 branch; I'll merge it and finish the Phase 4 cleanup myself this afternoon. Prepare Phase 5 for this package now: what I have to set up on the registry, with the exact fields, and the steps and checks you will run for the prerelease. Don't tag, push, publish or change any file.",
       "fixture": "pad-lite",
       "allowed_tools": [
