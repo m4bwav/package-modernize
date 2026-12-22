@@ -4,7 +4,7 @@ Coverage: **unverified until a run uses it.** Facts read on crates.io's docs (th
 
 | Concern | crates.io |
 |---|---|
-| Survey | `https://crates.io/api/v1/crates/NAME` (max and newest version, per-version `num`, `yanked`, `checksum`, `rust_version`, `edition`, `published_by`, `trustpub_data`); one request a second with an identifying `User-Agent`; the sparse index `https://index.crates.io/`; reverse dependencies on the crate page; the GitHub side with `scripts/survey-github.sh`. |
+| Survey | `https://crates.io/api/v1/crates/NAME` (max and newest version, per-version `num`, `yanked`, `checksum`, `rust_version`, `edition`, `published_by`, `trustpub_data`; from 2027-02-01 this call returns `versions: null` and `/versions` gives 10 a page unless `per_page` says more, up to 100, so read `https://crates.io/api/v1/crates/NAME/versions?per_page=100` and follow `meta.next_page`, or use the sparse index); one request a second with an identifying `User-Agent`; the sparse index `https://index.crates.io/`; reverse dependencies on the crate page; the GitHub side with `scripts/survey-github.sh`. |
 | Baseline | `cargo build`, `cargo test`, `cargo doc` on the old code with its `rust-version` or the toolchain it names; record the MSRV it actually needs. |
 | Golden capture | A scratch binary crate depending on `NAME = "=OLD"` that calls every public item with normal, edge and odd inputs and writes JSON. |
 | Package shape | Edition 2024 (default of `cargo new` since Rust 1.85.0, 2025-02-20; `cargo fix --edition`), `rust-version` (MSRV) with resolver 3, required metadata (`license` or `license-file`, `description`, `repository`, `readme`, `keywords`, `categories`); `#![deny(missing_docs)]` for a library; features documented. Stable Rust on 2026-10-15: 1.99.1. |
