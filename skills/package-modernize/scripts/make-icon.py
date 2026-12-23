@@ -16,7 +16,10 @@ Needs Pillow (pip install pillow). Look at the result (open the PNG) before comm
 import argparse
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageChops, ImageDraw, ImageFont
+except ImportError as error:
+    sys.exit(f"make-icon.py: Pillow is missing in {sys.executable} ({error}); install it with: python -m pip install pillow")
 
 SCALE = 4  # draw at 4x, downscale for smooth edges
 SIZE = 128  # the design grid; --size scales it

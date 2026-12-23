@@ -14,9 +14,9 @@
   "topic": "modernizing and re-releasing old published libraries: npm, NuGet, PyPI, crates.io, Maven Central and Go registry mechanics (trusted publishing, staged or gated publishing, provenance, deprecation, audit tooling), TypeScript and .NET library packaging defaults, and how AI agents modernize legacy libraries safely",
   "tier": "fast",
   "interval_days": 3,
-  "last_checked": "2026-12-21",
-  "next_due": "2026-12-24",
-  "verify_at_use": false,
+  "last_checked": "2026-12-22",
+  "next_due": null,
+  "verify_at_use": true,
   "volatile_claims": [
     {
       "claim": "GitHub bills private repositories' hosted minutes and storage (Free 2,000 min and 500 MB, Pro 3,000 and 1 GB), self-hosted runner minutes are free, and the $0.002-a-minute self-hosted fee announced for 2026-03-01 is still postponed (references/private-repo-ci.md)",
@@ -27,13 +27,30 @@
       "claim": "npm trusted publishing and provenance accept only GitHub-hosted runners (references/private-repo-ci.md)",
       "checked": "2026-12-21",
       "recheck_days": 30.0
+    },
+    {
+      "claim": "nuget.org staged publishing: opt-in, upload with `dotnet package stage push` (SDK 11), promotion only on the website by an owner with 2FA, keys and policies can be limited to staging (references/nuget.md)",
+      "checked": "2026-12-22",
+      "recheck_days": 30.0
+    },
+    {
+      "claim": "GitHub's workflow lockfiles are GA but the `gh actions-lock` extension is below 1.0, so the templates keep SHA pins (references/security.md)",
+      "checked": "2026-12-22",
+      "recheck_days": 30.0,
+      "check": "gh release view -R github/gh-actions-lock --json tagName -q .tagName",
+      "expect": "^v0\\."
+    },
+    {
+      "claim": "npm's target for ending direct publishing with bypass-2FA tokens is 2027-02-28 (references/security.md, references/retrofit.md)",
+      "checked": "2026-12-22",
+      "recheck_days": 30.0
     }
   ],
   "contradiction": null,
   "events": [],
   "streak": {
     "quiet": 0,
-    "pinned_min": 2,
+    "pinned_min": 0,
     "pinned_max": 0,
     "vau_quiet": 0
   },
@@ -102,19 +119,25 @@
       "date": "2026-12-18",
       "m": 0.35,
       "interval_after": 3,
-      "note": "Node 26.15 LTS bundles npm 11.21.3: release.yml exact npm step removable (left for Mark); TS7 still blocked; cost: searches 3 · fetches 2 · tool calls 6"
+      "note": "Node 26.15 LTS bundles npm 11.21.3: release.yml exact npm step removable (left for the maintainer); TS7 still blocked; cost: searches 3 · fetches 2 · tool calls 6"
     },
     {
       "date": "2026-12-21",
       "m": 0.4,
       "interval_after": 3,
       "note": "Dependabot alerts pause on inactive repos (survey), npm bypass-2FA end 2027-02-28, TS 7.1 API but xo still on 6, .NET 11 GA, PyPI and crates.io rules; cost: searches 3 · fetches 45 · tool calls 18"
+    },
+    {
+      "date": "2026-12-22",
+      "m": 0.5,
+      "interval_after": null,
+      "note": "nuget.org has its own stage since 2026-11-17 (missed by three checks); workflow lockfiles GA; npm 72-hour hold; attacks on quiet repositories; 18 of the 21 documented scripts run, two faults fixed; cost: searches 4 · fetches 95 · tool calls 145"
     }
   ],
   "counts": {
-    "learnings": 146,
-    "changes": 51,
-    "research": 18,
+    "learnings": 171,
+    "changes": 89,
+    "research": 22,
     "tests": 6
   },
   "consolidate_every": 25,

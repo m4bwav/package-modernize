@@ -1,6 +1,6 @@
 # Maven Central: how each phase is done
 
-Coverage: **unverified until a run uses it.** Facts read on central.sonatype.org, maven.apache.org, docs.github.com and the plugin pages on 2026-09-25; RESEARCH.md keeps the sources. Phases and shared rules: [../SKILL.md](../SKILL.md). Maven Central differs from the others in two ways: there is no OIDC trusted publishing (the Portal uses user tokens), and the registry itself has the human gate the others lack (a deployment waits in VALIDATED until someone publishes it).
+Coverage: **unverified until a run uses it.** Facts read on central.sonatype.org, maven.apache.org, docs.github.com and the plugin pages on 2026-09-25; RESEARCH.md keeps the sources. Phases and shared rules: [../SKILL.md](../SKILL.md). Maven Central differs from the others in two ways: there is no OIDC trusted publishing (the Portal uses user tokens), and the registry itself holds every release for a human (a deployment waits in VALIDATED until someone publishes it), which npm and nuget.org offer as an option.
 
 | Concern | Maven Central |
 |---|---|

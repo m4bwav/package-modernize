@@ -4,6 +4,21 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-3 · 2026-12-22 · post-merge-cleanup.sh stops when it cannot read the alerts
+- because: on a repository with Dependabot alerts switched off it printed "open Dependabot alerts: 0" and went on; the same fault as in L-069 `cloud-session-access-check`
+- files: scripts/post-merge-cleanup.sh, scripts/README.md
+- The script closes old bot pull requests only when the alerts are at zero. A refused request now stops it with GitHub's own message; zero and open alerts work as before.
+
+### C-20261222-2 · 2026-12-22 · make-icon.py says in one line that Pillow is missing
+- because: without Pillow the script ended in a traceback, even for `--help`
+- files: scripts/make-icon.py, scripts/README.md
+- It names the Python that lacks Pillow and the install command, writes no file and exits with 1. The icons it draws are byte for byte the same as before.
+
+### C-20261222-1 · 2026-12-22 · nuget.org's own stage, workflow lockfiles beside SHA pins, and who can push
+- because: R-20261222-1
+- files: references/nuget.md (plan defaults, Phase 4, Phase 5), references/README.md (human gate, coverage of PyPI), references/maven.md (Coverage), references/security.md (publishing, workflows, two new paragraphs), references/npm.md (Phases 4 and 5), references/survey-and-golden.md (Record), references/retrofit.md (gap table), references/pypi.md, references/crates.md, references/go.md, scripts/survey-github.sh, scripts/README.md, templates/pypi/.github/workflows/ci.yml, templates/README.md, RESEARCH.md, evergreen.json (three claims)
+- NuGet: staged publishing is described as the stronger gate and offered in the decisions table; the GitHub environment stays the default until a run has staged and promoted a beta. Security: lockfiles are no longer called a preview, SHA pins stay the template default, and a package name is checked for its repository, age and downloads, not only for its existence. The survey now lists who can push, deploy keys, self-hosted runners and the age of each secret, because a quiet repository is taken over through an old contributor's account. npm: the 72-hour hold after a recovery-code sign-in, and what the misleading "package not found" of the token exchange means. The PyPI matrix covers Python 3.15.
+
 ### C-20261221-2 · 2026-12-21 · npm template: stale zizmor exception removed (1.0.2)
 - because: C-20261218-2 dropped the fixed npm install that the exception covered
 - files: templates/npm/.github/zizmor.yml
@@ -422,10 +437,10 @@ Evidence is written as event files with `everlast.py log`; the npm templates and
 - templates/npm/xo.config.js ignores `release-notes.md` and templates/npm/.gitignore lists it: release.yml writes the file before `npm run lint`, and xo failed on its unused link definition in the format-json-files beta.1 run (L-039).
 
 ### C-20260927-18 · 2026-09-27 · Remove the stale next dist-tag after release
-- references/npm.md and SKILL.md Phase 6: after X.0.0 is live the maintainer runs `npm dist-tag rm PACKAGE next` and the agent reads back `npm dist-tag ls`; the old note that `next` may stay on the beta is gone. Mark asked for it after seeing `next` below `latest` on seeded-random-utilities, format-json-files and is-an-image-url.
+- references/npm.md and SKILL.md Phase 6: after X.0.0 is live the maintainer runs `npm dist-tag rm PACKAGE next` and the agent reads back `npm dist-tag ls`; the old note that `next` may stay on the beta is gone. The maintainer asked for it after seeing `next` below `latest` on seeded-random-utilities, format-json-files and is-an-image-url.
 
 ### C-20260927-19 · 2026-09-27 · Stale next detection script
 - scripts/check-next-tag-npm.sh: read-only semver check of `next` against `latest` for any list of packages; references/npm.md cites it with the research (OIDC cannot edit dist-tags yet, npm/cli#8547; move-to-stable is the common alternative to removal).
 
 ### C-20260927-20 · 2026-09-27 · next rule: never below latest
-- Rule restated per Mark: `next` may equal `latest`, lead it, or be absent, never trail it. check-next-tag-npm.sh flags only `next < latest` and prints `dist-tag add PKG@latest next` (default) or `rm`; npm.md, SKILL.md Phase 6 and the overlay match.
+- Rule restated by the maintainer: `next` may equal `latest`, lead it, or be absent, never trail it. check-next-tag-npm.sh flags only `next < latest` and prints `dist-tag add PKG@latest next` (default) or `rm`; npm.md, SKILL.md Phase 6 and the overlay match.

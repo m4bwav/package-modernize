@@ -23,7 +23,7 @@ Promoted and retired entries from [LEARNINGS.md](LEARNINGS.md), each with the re
 ### L-037 · 2026-09-26 · npm deprecate cannot finish from an agent's shell: EOTP without a TTY
 - Trigger: in the stack-exchange-markdown-retriever run, `npm deprecate` from the agent shell exited with EOTP. There is no TTY, `--auth-type=web` does not wait for the browser approval, and the auth URL is masked in the output. The overlay's note that the agent may run 2FA-gated commands did not hold (2026-09-26).
 - Hypothesis: npm's web-auth flow needs an interactive terminal to print the link and poll for the approval. A piped shell gets neither.
-- Rule: never try `npm deprecate` or `npm dist-tag` from the agent. Hand Mark the complete command, with the full message and never a placeholder, for his own terminal, and afterwards check the result with `npm view PACKAGE@OLD deprecated`.
+- Rule: never try `npm deprecate` or `npm dist-tag` from the agent. Hand the maintainer the complete command, with the full message and never a placeholder, for their own terminal, and afterwards check the result with `npm view PACKAGE@OLD deprecated`.
 - Evidence: stack-exchange-markdown-retriever ai-docs/log.md 2026-09-26; references/npm.md Phases 5 and 6 (C-20260926-11)
 - Scope: skill
 - Status: retired 2026-09-28 · merged into L-031 in the consolidation pass C-20260928-1 · helpful 1 · harmful 0 · last_confirmed 2026-09-26
@@ -387,9 +387,9 @@ Promoted and retired entries from [LEARNINGS.md](LEARNINGS.md), each with the re
 - Status: promoted: C-20260926-10 (references/npm.md Phase 0 "Leaked credentials" (C-20260926-10)) · helpful 1 · harmful 0 · last_confirmed 2026-09-26
 
 ### L-038 · 2026-09-26 · Tag pushes run in the main session; a subagent's refusal is not a reason to ask the maintainer
-- Trigger: in a subagent, the permission classifier refused `npm version 2.0.0-beta.1 && git push --follow-tags` as "Create Public Surface", and the run asked Mark for "run it". The main session then ran the same step without trouble under Mark's standing authorization (2026-09-26).
+- Trigger: in a subagent, the permission classifier refused `npm version 2.0.0-beta.1 && git push --follow-tags` as "Create Public Surface", and the run asked the maintainer for "run it". The main session then ran the same step without trouble under the maintainer's standing authorization (2026-09-26).
 - Hypothesis: a subagent's classifier judges a tag push without the maintainer's context. The main session holds his standing authorization.
-- Rule: when a subagent is refused a tag push or another release step, it stops and reports to the main session, and the main session runs the step. Do not ask Mark for "run it" on tag pushes. The same goes for deleting a merged branch the go already covered.
+- Rule: when a subagent is refused a tag push or another release step, it stops and reports to the main session, and the main session runs the step. Do not ask the maintainer for "run it" on tag pushes. The same goes for deleting a merged branch the go already covered.
 - Evidence: stack-exchange-markdown-retriever log 2026-09-26 (beta.1 tag 9cac49c pushed by the main session)
 - Scope: skill
 - Status: promoted: C-20260926-11 · helpful 1 · harmful 0 · last_confirmed 2026-09-26
@@ -840,7 +840,7 @@ Promoted and retired entries from [LEARNINGS.md](LEARNINGS.md), each with the re
 - Status: promoted: C-20260928-3 · helpful 1 · harmful 0 · last_confirmed 2026-09-28
 
 ### L-105 · 2026-09-28 · Log only what the maintainer said, quoted (`log-maintainer-quotes`)
-- Trigger: after Mark said "I merged everything", the RandomNameGeneratorLibrary log recorded that he had also edited the nuget.org Trusted Publishing policy, which he had not said; a later entry corrected it (2026-09-28). The beta's push job was the real evidence.
+- Trigger: after the maintainer said "I merged everything", the RandomNameGeneratorLibrary log recorded that they had also edited the nuget.org Trusted Publishing policy, which they had not said; a later entry corrected it (2026-09-28). The beta's push job was the real evidence.
 - Hypothesis: a stop lists several maintainer actions, and a short "done" reads as covering all of them.
 - Rule: log the maintainer's words as a quote; any action they did not name stays unconfirmed in the log, with the step that will prove it (here: the push job's NuGet login).
 - Evidence: DotNetRandomNameGenerator ai-docs/log.md, 881ddec
@@ -848,7 +848,7 @@ Promoted and retired entries from [LEARNINGS.md](LEARNINGS.md), each with the re
 - Status: promoted: C-20260928-4 · helpful 0 · harmful 0 · last_confirmed 2026-09-28
 
 ### L-107 · 2026-09-28 · The wiki comes after the release is verified, and it audits the shipped docs (`wiki-after-release`)
-- Trigger: Mark asked for GitHub wikis on the packages. Written by hand for RandomNameGeneratorLibrary 2.3.0 and JsonPrettyPrinter 3.0.1, then with the new wikiwright skill for get-title-at-url 3.0.0 (all 2026-09-28). Each found errors in the README or CHANGELOG that the modernization runs had shipped: a thread-safety sentence true on one runtime, a comment claim the printer breaks, a changelog escape System.Text.Json never writes, a NOT_HTML row that misses the no-Content-Type case, an exit-code line. Mark then asked that every run add a wiki when the repository has none.
+- Trigger: the maintainer asked for GitHub wikis on the packages. Written by hand for RandomNameGeneratorLibrary 2.3.0 and JsonPrettyPrinter 3.0.1, then with the new wikiwright skill for get-title-at-url 3.0.0 (all 2026-09-28). Each found errors in the README or CHANGELOG that the modernization runs had shipped: a thread-safety sentence true on one runtime, a comment claim the printer breaks, a changelog escape System.Text.Json never writes, a NOT_HTML row that misses the no-Content-Type case, an exit-code line. The maintainer then asked that every run add a wiki when the repository has none.
 - Hypothesis: the wiki verifies every example against the published package, so it runs after Phase 6; writing the long form forces reading every claim against a run, which the release checks do not do for prose.
 - Rule: Phase 7 starts with the wiki (wikiwright new or update mode); its inaccuracies go to the kickoff prompt's corrections and HANDOFF.md for the next release.
 - Evidence: SKILL.md (phases table row 7; "Wiki (Phase 7, first)"), references/retrofit.md, prompts/kickoff-skeleton.md, C-20260928-5; get-title-at-url ai-docs/notes/2026-09-28-github-wiki.md; the two DotNet repositories' wiki notes

@@ -3,7 +3,7 @@
 One file per package system, the same phases in each, plus the plan skeleton. [../SKILL.md](../SKILL.md) holds what is shared; read the system's file when a run reaches a phase.
 
 - [npm.md](npm.md): read for any npm package; complete, from two finished runs (2026-09-24 and 25): survey, baseline traps, golden capture, the decision defaults with verified versions, tests per artifact, CI pins, trusted publishing in staged mode with the exact npmjs.com fields, verification, traps.
-- [nuget.md](nuget.md): read for any NuGet package; from two runs plus current docs (2026-09-25): target frameworks, lock files across OSes, package metadata, Source Link and symbols, package validation, NuGetAudit, Trusted Publishing with a GitHub environment as the human gate, verification, what the reference still lacks.
+- [nuget.md](nuget.md): read for any NuGet package; from two runs plus current docs (2026-09-25): target frameworks, lock files across OSes, package metadata, Source Link and symbols, package validation, NuGetAudit, Trusted Publishing with a GitHub environment as the human gate, nuget.org's own staging, verification, what the reference still lacks.
 - [pypi.md](pypi.md): read for a PyPI package; unverified until a run: pyproject and build backends, Trusted Publishing and PEP 740 attestations, TestPyPI rehearsal, yank and delete policy.
 - [crates.md](crates.md): read for a crate; unverified until a run: edition 2024 and MSRV, cargo semver-checks, trusted publishing with the auth action, yank policy.
 - [maven.md](maven.md): read for a Maven Central artifact; unverified until a run: the Central Publisher Portal (user tokens, no OIDC), GPG signing, the registry's own VALIDATED gate, immutability.
@@ -23,7 +23,7 @@ The table below (moved from SKILL.md on 2026-09-30) compares the systems concern
 
 | Concern | npm | NuGet | PyPI | crates.io | Maven Central | Go modules |
 |---|---|---|---|---|---|---|
-| Coverage | complete (two runs, 2026-09-24 and 25) | complete (TrailerClipper, 2026-09-27; two earlier runs) | docs only | docs only | docs only | docs only |
+| Coverage | complete (two runs, 2026-09-24 and 25) | complete (TrailerClipper, 2026-09-27; two earlier runs) | one run through Phase 4 (repo-traffic, 2026-10-08) | docs only | docs only | docs only |
 | Survey | `scripts/survey-npm.sh` | `scripts/survey-nuget.sh` | `pypi.org/pypi/NAME/json`, survey-github | `crates.io/api/v1/crates/NAME`, survey-github | `maven-metadata.xml`, search API, survey-github | proxy `@v/list`, pkg.go.dev, survey-github |
 | Baseline | old scripts through Git Bash on Windows | old projects often will not build on the .NET 10 SDK; record it | venv, editable install, pytest | `cargo test` on the named toolchain | `mvn verify` on the named JDK | `go test ./...` on the `go` directive |
 | Golden capture | `golden-capture-npm.template.cjs` | `golden-capture-nuget.template.cs` (C#; F# route in the reference), one recording per runtime | scratch venv, same shape | scratch crate, same shape | scratch project, same shape | scratch module, same shape |
@@ -35,7 +35,7 @@ The table below (moved from SKILL.md on 2026-09-30) compares the systems concern
 | CI matrix | Node 20, 22, 24, 26 on Linux plus Windows and macOS, Bun, Deno | Ubuntu and Windows, net10.0 and net48 | three OSes, every supported Python | stable, beta, MSRV, three OSes | supported JDKs, three OSes | two supported Go lines, three OSes |
 | Release trigger | `v*` tag from `npm version` | `v*` tag equal to the csproj version, after green | `v*` tag | `v*` tag | `v*` tag | the tag is the release |
 | Trusted publishing | yes, staged; workflow `release.yml` | yes, `NuGet/login@v1`, policy bound to `release.yml` and environment `nuget` | yes, `pypa/gh-action-pypi-publish` | yes, `crates-io-auth-action@v1` | no; Portal user token and GPG key as secrets | not applicable |
-| Human gate before live | npm staged publishing, 2FA approval | GitHub environment with a required reviewer | GitHub environment; TestPyPI first | GitHub environment | the Portal's VALIDATED state | tag protection |
+| Human gate before live | npm staged publishing, 2FA approval | GitHub environment with a required reviewer; nuget.org staging since 2026-11-17, no run yet | GitHub environment; TestPyPI first | GitHub environment | the Portal's VALIDATED state | tag protection |
 | Provenance and signing | provenance automatic, `npm audit signatures` | repository signing automatic; attest the nupkg; nuget.org shows no provenance yet | PEP 740 attestations by default | `trustpub_data` on the version, checksum | GPG `.asc` mandatory | sum.golang.org checksum log |
 | Verify from the registry | `verify-published.yml`: fixtures on every platform, Bun, Deno, signatures, attestation | flat container, registration `listed`, `dotnet nuget verify`, a fresh consumer (workflow unverified) | JSON API, fresh venv, integrity API | API, fresh crate, checksum | `maven-metadata.xml`, fresh project, `gpg --verify` | `go list -m` through the proxy, `sum.golang.org/lookup` |
 | Deprecate, unlist, yank | `npm deprecate` (maintainer, 2FA); unpublish limited | unlist or deprecate (maintainer, UI); no deletion | yank; deletion permanent | `cargo yank`; no deletion | immutable; relocation POM | `retract`, `// Deprecated:` |
