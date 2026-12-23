@@ -4,7 +4,7 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
-### C-20261222-3 · 2026-12-22 · post-merge-cleanup.sh stops when it cannot read the alerts
+### C-20261222-3 · 2026-12-22 · post-merge-cleanup.sh stops when it cannot read the alerts (1.0.3)
 - because: on a repository with Dependabot alerts switched off it printed "open Dependabot alerts: 0" and went on; the same fault as in L-069 `cloud-session-access-check`
 - files: scripts/post-merge-cleanup.sh, scripts/README.md
 - The script closes old bot pull requests only when the alerts are at zero. A refused request now stops it with GitHub's own message; zero and open alerts work as before.
