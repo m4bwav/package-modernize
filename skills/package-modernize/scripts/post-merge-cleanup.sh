@@ -8,7 +8,8 @@
 #   pr<TAB>17<TAB>Closed by the 2.0.0 rewrite ({SHA}): ...     close with that comment and delete its branch
 #   branch<TAB>mime-issue                                      delete a branch with no pull request
 #   hook<TAB>14564187                                          delete a webhook
-# Refuses to close anything while Dependabot alerts are open (the regenerated lockfile should have cleared them).
+# Refuses to close anything while Dependabot alerts are open (the regenerated lockfile should have cleared them) or
+# cannot be read.
 set -u
 REPO="${1:?usage: post-merge-cleanup.sh OWNER/REPO PR_NUMBER DISPOSITIONS_FILE [--apply] [--ruleset-from OWNER/REPO/ID]}"
 PR="${2:?merged pull request number}"
@@ -34,7 +35,14 @@ parents=$(gh api "repos/$REPO/commits/$sha" --jq '.parents | length')
 SHORT="${sha:0:7}"
 echo "merged $merged_at as $method: $sha (comments use $SHORT)"
 
-alerts=$(gh api "repos/$REPO/dependabot/alerts?state=open&per_page=100" --paginate --jq length 2>/dev/null | awk '{s+=$1} END {print s+0}')
+# A refused request (alerts switched off, no rights, no network) is not a zero.
+if ! counts=$(gh api "repos/$REPO/dependabot/alerts?state=open&per_page=100" --paginate --jq length 2>&1); then
+  reason=$(grep -m1 -o 'gh: .*' <<<"$counts" || tail -1 <<<"$counts")
+  echo "cannot read the Dependabot alerts: $reason"
+  echo "if they are off, switch them on (gh api -X PUT repos/$REPO/vulnerability-alerts) and run this again after the first scan; stop"
+  exit 1
+fi
+alerts=$(awk '{s+=$1} END {print s+0}' <<<"$counts")
 echo "open Dependabot alerts: $alerts"
 [ "$alerts" = "0" ] || { echo "alerts are not 0; closing the bot pull requests would hide real work; stop"; exit 1; }
 

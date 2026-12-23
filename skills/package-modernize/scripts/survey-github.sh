@@ -29,7 +29,12 @@ run "Dependabot alerts switched on" "if gh api repos/$REPO/vulnerability-alerts 
 run "Open Dependabot alerts by severity, package and scope" "gh api \"repos/$REPO/dependabot/alerts?state=open&per_page=100\" --paginate --jq '.[] | \"\\(.security_advisory.severity) \\(.dependency.package.name) \\(.dependency.scope)\"' | sort | uniq -c | sort -rn"
 run "Open Dependabot alerts, count" "gh api \"repos/$REPO/dependabot/alerts?state=open&per_page=100\" --paginate --jq length"
 run "Webhooks (dead services leave these)" "gh api repos/$REPO/hooks --jq '.[] | \"\\(.id) \\(.config.url) active=\\(.active) events=\\(.events|join(\",\"))\"'"
-run "Actions secrets (count) and variables" "gh api repos/$REPO/actions/secrets --jq '{total_count, names:[.secrets[].name]}'; gh api repos/$REPO/actions/variables --jq '{total_count, names:[.variables[].name]}'"
+# Who can push, and what a push can reach. An old contributor's account is enough to take every secret of a quiet repository
+# (PKU-Alignment/safe-rlhf, 2026-12-16), so each line needs a disposition in the plan. These three need admin rights.
+run "People who can push" "gh api repos/$REPO/collaborators --paginate --jq '.[] | select(.permissions.push) | \"\\(.login) \\(.role_name)\"'"
+run "Deploy keys" "gh api repos/$REPO/keys --paginate --jq '.[] | \"\\(.title) \\(if .read_only then \"read\" else \"WRITE\" end) created=\\(.created_at[:10]) last_used=\\((.last_used // \"never\")[:10])\"' | grep . || echo '(none)'"
+run "Self-hosted runners" "gh api repos/$REPO/actions/runners --jq '\"total \\(.total_count)\", (.runners[] | \"\\(.name) \\(.os) \\(.status)\")'"
+run "Actions secrets (count, names with the date of their last change) and variables" "gh api repos/$REPO/actions/secrets --jq '{total_count, names:[.secrets[] | \"\\(.name) \\(.updated_at[:10])\"]}'; gh api repos/$REPO/actions/variables --jq '{total_count, names:[.variables[].name]}'"
 run "Environments" "gh api repos/$REPO/environments --jq '.environments[]? | \"\\(.name) reviewers=\\([.protection_rules[]? | select(.type==\"required_reviewers\") | .reviewers[]?.reviewer.login] | join(\",\"))\"'"
 run "Workflows" "gh api repos/$REPO/actions/workflows --jq '.workflows[] | \"\\(.name) \\(.path) \\(.state)\"'"
 

@@ -22,7 +22,7 @@ Files a run copies into the package repository and adapts; do not write them fro
 
 ## PyPI (from repo-traffic 1.0.0b1, 2026-10-08; a single-module command-line tool)
 
-- [pypi/.github/workflows/ci.yml](pypi/.github/workflows/ci.yml): ruff, build, `twine check --strict`, the size gate, Python 3.9 and 3.14 on Ubuntu, Windows and macOS plus 3.10 to 3.13 on Ubuntu, the replay of the frozen original, the wheel installed in a fresh venv on each OS with the golden test run against the installed module, and the final `ci` job.
+- [pypi/.github/workflows/ci.yml](pypi/.github/workflows/ci.yml): ruff, build, `twine check --strict`, the size gate, Python 3.9 and 3.15 on Ubuntu, Windows and macOS plus 3.10 to 3.14 on Ubuntu, the replay of the frozen original, the wheel installed in a fresh venv on each OS with the golden test run against the installed module, and the final `ci` job.
 - [pypi/.github/workflows/release.yml](pypi/.github/workflows/release.yml): on a `v*` tag of a master commit with `ci` green, the version and CHANGELOG checks, build once, checksums, attestation, the upload to PyPI in the `pypi` environment (the human gate; the only job PyPI's Trusted Publisher accepts), the GitHub Release, then verification from PyPI on three OSes. Not yet proven by a publish.
 - [pypi/.github/dependabot.yml](pypi/.github/dependabot.yml), [pypi/requirements-dev.txt](pypi/requirements-dev.txt) (pins with `python_version` markers for 3.9), [pypi/scripts/check_size.py](pypi/scripts/check_size.py) (line, wheel and dependency budget).
 - SECURITY.md for a command-line tool: write the scope for the tool (what it reads, writes and sends); `security/SECURITY-tool.md` is written for agent skills and plugins (L-164 `security-template-for-skills`).
