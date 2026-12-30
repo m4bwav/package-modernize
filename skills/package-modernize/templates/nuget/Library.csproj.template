@@ -42,6 +42,8 @@
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <EnablePackageValidation>true</EnablePackageValidation>
+    <!-- Callers use named arguments; the rule is off by default. -->
+    <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>
     <!-- TEMPLATE: for a minor, PackageValidationBaselineVersion is the last published stable; a breaking major has no baseline until it is on nuget.org. -->
   </PropertyGroup>
 
