@@ -18,7 +18,7 @@ const pkg = (name, latest, next, more = {}) => ({
   versions: Object.fromEntries([...new Set([latest, next].filter(Boolean))].map((version) => [version, { name, version, dist: { tarball: 'http://127.0.0.1/x.tgz', shasum: '0' }, ...more }])),
   time: { created: '2020-01-01T00:00:00.000Z', modified: '2020-01-01T00:00:00.000Z', [latest]: '2020-01-01T00:00:00.000Z' },
 });
-const PACKAGES = { fresh: pkg('fresh', '1.0.0', '2.0.0-beta.1'), stale: pkg('stale', '2.0.0', '2.0.0-beta.1'), 'has-deps': pkg('has-deps', '1.0.0', null, { dependencies: { fresh: '^1.0.0', down: '^1.0.0' } }) };
+const PACKAGES = { old: pkg('old', '1.0.0', null, { deprecated: 'use fresh' }), fresh: pkg('fresh', '1.0.0', '2.0.0-beta.1'), stale: pkg('stale', '2.0.0', '2.0.0-beta.1'), 'has-deps': pkg('has-deps', '1.0.0', null, { dependencies: { fresh: '^1.0.0', down: '^1.0.0' } }) };
 
 async function run(script, args, cwd) {
   const server = createServer((req, res) => {
@@ -66,6 +66,7 @@ test('survey-npm: no answer ends it, and a dependency is never called "error"', 
   r = await run('survey-npm.sh', ['has-deps', 'o/r']);
   assert.match(r.out, /fresh: wanted \^1\.0\.0, latest 1\.0\.0 \(modified 2020-01-01\)/);
   assert.match(r.out, /down: wanted \^1\.0\.0, latest NOT READ \(npm said E503/);
+  assert.equal(r.out.match(/^down: /gm).length, 1);
   r = await run('survey-npm.sh', ['fresh', 'o/r']);
   assert.match(r.out, /\(no runtime dependencies\)/);
   r = await run('survey-npm.sh', ['nobody-has-it', 'o/r']);
@@ -78,6 +79,10 @@ test('verify-registry: no answer is no verdict, and a version that is not there 
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /NOT CHECKED: npm said E503/);
   assert.doesNotMatch(r.out, /PASS|not found/);
+  r = await run('verify-registry-npm.sh', ['old', '1.0.0']);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /FAIL  1\.0\.0 is deprecated: "use fresh"/);
+  assert.doesNotMatch(r.out, /not deprecated/);
   for (const args of [['fresh', '9.9.9'], ['nobody-has-it', '1.0.0']]) {
     r = await run('verify-registry-npm.sh', args);
     assert.equal(r.code, 1, r.out);
