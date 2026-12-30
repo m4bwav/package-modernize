@@ -27,6 +27,8 @@ claude plugin marketplace add ./package-modernize
 claude plugin install package-modernize@package-modernize
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/package-modernize`.
+
 Or link the skill folder into the user skills folder, then start a new session:
 
 ```
