@@ -14,6 +14,7 @@ run() { section "$1" "$2"; eval "$2" 2>&1 || printf '(command failed: exit %s)\n
 printf '# npm survey: %s (%s)\n' "$PKG" "$(date -u +%Y-%m-%dT%H:%MZ)"
 npm_read "$PKG" version
 case $? in
+  0) [ -n "$OUT" ] || printf '\nnpm shows no `latest` version of %s: empty sections below do not mean that nothing was published.\n' "$PKG" ;;
   1) printf '\n%s is not on the registry: what follows about npm is empty for that reason.\n' "$PKG" ;;
   2) printf '\nNOT SURVEYED: npm said %s\nTry `npm ping`, then run this again. The GitHub side alone: survey-github.sh %s\n' "$WHY" "${2:-OWNER/REPO}"; exit 2 ;;
 esac

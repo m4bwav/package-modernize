@@ -18,7 +18,7 @@ const pkg = (name, latest, next, more = {}) => ({
   versions: Object.fromEntries([...new Set([latest, next].filter(Boolean))].map((version) => [version, { name, version, dist: { tarball: 'http://127.0.0.1/x.tgz', shasum: '0' }, ...more }])),
   time: { created: '2020-01-01T00:00:00.000Z', modified: '2020-01-01T00:00:00.000Z', [latest]: '2020-01-01T00:00:00.000Z' },
 });
-const PACKAGES = { old: pkg('old', '1.0.0', null, { deprecated: 'use fresh' }), fresh: pkg('fresh', '1.0.0', '2.0.0-beta.1'), stale: pkg('stale', '2.0.0', '2.0.0-beta.1'), 'has-deps': pkg('has-deps', '1.0.0', null, { dependencies: { fresh: '^1.0.0', down: '^1.0.0' } }) };
+const PACKAGES = { 'next-only': { name: 'next-only', 'dist-tags': { next: '1.0.0-rc.1' }, versions: { '1.0.0-rc.1': { name: 'next-only', version: '1.0.0-rc.1' } } }, empty: {}, old: pkg('old', '1.0.0', null, { deprecated: 'use fresh' }), fresh: pkg('fresh', '1.0.0', '2.0.0-beta.1'), stale: pkg('stale', '2.0.0', '2.0.0-beta.1'), 'has-deps': pkg('has-deps', '1.0.0', null, { dependencies: { fresh: '^1.0.0', down: '^1.0.0' } }) };
 
 async function run(script, args, cwd) {
   const server = createServer((req, res) => {
@@ -130,4 +130,32 @@ test('nuget.org: no answer is not a missing package', async () => {
   const p = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [join(SCRIPTS, 'nuget-latest.py'), 'NUnit'], { env, encoding: 'utf8' });
   assert.equal(p.status, 2, p.stdout + p.stderr);
   assert.match(p.stdout, /NUnit +NOT READ, nuget\.org gave no answer/);
+});
+
+test('check-next-tag: a record without dist-tags is not "no stale tag"', async () => {
+  const r = await run('check-next-tag-npm.sh', ['fresh', 'next-only', 'empty']);
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /next-only: NOT CHECKED, npm showed no dist-tags/);
+  assert.match(r.out, /empty: NOT CHECKED/);
+  assert.match(r.out, /NOT CHECKED: 2 of 3 packages/);
+});
+
+test('nuget-latest: only prereleases, and JSON that is no index', () => {
+  const stub = `
+import io, json, runpy, sys, urllib.request
+page = lambda *v: {"items": [{"items": [{"catalogEntry": {"version": x, "published": "2020-01-01T00:00:00Z", "listed": l}} for x, l in v]}]}
+A = {"pre": page(("0.1.0-beta", True), ("0.2.0", False)), "bad": {}, "list": [], "ok": page(("1.0.0", True))}
+urllib.request.urlopen = lambda url, timeout: io.BytesIO(json.dumps(A[url.split("/")[-2]]).encode())
+script, ids = sys.argv[1], sys.argv[2:]
+sys.argv = [script, *ids]
+runpy.run_path(script, run_name="__main__")`;
+  const latest = (...ids) => spawnSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', stub, join(SCRIPTS, 'nuget-latest.py'), ...ids], { encoding: 'utf8' });
+  let p = latest('pre', 'ok');
+  assert.equal(p.status, 1, p.stderr);
+  assert.match(p.stdout, /pre +no listed stable version \(last of 2 others: 0\.2\.0 unlisted\)/);
+  assert.match(p.stdout, /ok +1\.0\.0/);
+  p = latest('bad', 'list', 'ok');
+  assert.equal(p.status, 2, p.stderr);
+  assert.match(p.stdout, /bad +NOT READ/);
+  assert.match(p.stdout, /list +NOT READ/);
 });

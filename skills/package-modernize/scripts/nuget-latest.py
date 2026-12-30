@@ -1,6 +1,6 @@
 """Latest listed stable version of each NuGet id with its publish date and age, from the registration index.
 
-Usage: python nuget-latest.py ID [ID ...]   (exit 1 when an id is not on nuget.org, 2 with no id or when nuget.org gave no answer)
+Usage: python nuget-latest.py ID [ID ...]   (exit 1 when an id is not on nuget.org or has no listed stable version, 2 with no id or when nuget.org gave no answer)
 Flags a version younger than three days (the install cooldown: use the previous one, printed beside it), and shows
 whether the version carries a vulnerability or a deprecation. Reads the registration index, not the flat container,
 which also lists unlisted versions (FSharp.Core 11.0.100 on 2026-09-27). First used on CachingServiceWithAOPSupport,
@@ -34,7 +34,7 @@ def main():
         try:
             index = fetch("https://api.nuget.org/v3/registration5-gz-semver2/%s/index.json" % pid.lower())
             pages = [page.get("items") or fetch(page["@id"])["items"] for page in index["items"]]
-        except (OSError, http.client.HTTPException, ValueError) as e:      # HTTPError and URLError are OSErrors
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as e:   # HTTPError and URLError are OSErrors; the last two: JSON that is no index
             if getattr(e, "code", None) == 404:
                 print("%-45s not on nuget.org (HTTP 404): check the id before installing it" % pid)
                 status = 1
@@ -42,13 +42,18 @@ def main():
                 print("%-45s NOT READ, nuget.org gave no answer (%s)" % (pid, e))
                 status = status or 2
             continue
-        rows = []
+        rows, others = [], []
         for items in pages:
             for it in items:
                 c = it["catalogEntry"]
                 if "-" in c["version"] or not c.get("listed", True):
+                    others.append(c["version"] + ("" if c.get("listed", True) else " unlisted"))
                     continue
                 rows.append((c["published"][:10], c["version"], bool(c.get("vulnerabilities")), c.get("deprecation") is not None))
+        if not rows:
+            print("%-45s no listed stable version (last of %d others: %s)" % (pid, len(others), others[-1] if others else "none"))
+            status = 1
+            continue
         rows.sort(key=lambda r: [int(x) if x.isdigit() else x for x in r[1].replace("+", ".").split(".")])
         pub, ver, vuln, dep = rows[-1]
         age = (today - datetime.date.fromisoformat(pub)).days
