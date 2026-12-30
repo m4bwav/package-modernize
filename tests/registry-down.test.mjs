@@ -120,3 +120,14 @@ test('preflight: a tag is free only when origin said so', async () => {
   assert.match(r.out, /FAIL  tag v1\.0\.0: not known whether it is free/);
   rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
 });
+
+test('nuget.org: no answer is not a missing package', async () => {
+  let r = await run('survey-nuget.sh', ['NUnit', 'o/r']); // the proxy of run() is a dead end
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /NOT SURVEYED: api\.nuget\.org gave no answer/);
+  assert.doesNotMatch(r.out, /not on nuget\.org|parse failed/);
+  const env = { ...process.env, HTTPS_PROXY: 'http://127.0.0.1:9', https_proxy: 'http://127.0.0.1:9' };
+  const p = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [join(SCRIPTS, 'nuget-latest.py'), 'NUnit'], { env, encoding: 'utf8' });
+  assert.equal(p.status, 2, p.stdout + p.stderr);
+  assert.match(p.stdout, /NUnit +NOT READ, nuget\.org gave no answer/);
+});
