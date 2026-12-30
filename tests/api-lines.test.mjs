@@ -50,11 +50,19 @@ const BREAKS = {
   'variance removed': ['public interface I<out T> { T Get(); }', 'public interface I<T> { T Get(); }'],
   'default body dropped': ['public interface I { int F() => 1; }', 'public interface I { int F(); }'],
   'obsolete as an error': [c('public static int F() => 1;'), c('[System.Obsolete("x", true)] public static int F() => 1;')],
+  'static interface method made abstract': ['public interface I { static int F() => 1; }', 'public interface I { static abstract int F(); }'],
+  'static default body dropped': ['public interface I { static virtual int F() => 1; }', 'public interface I { static abstract int F(); }'],
+  'function pointer signature': ['public unsafe class C { public void F(delegate*<int, void> p) { } }', 'public unsafe class C { public void F(delegate*<long, void> p) { } }'],
+  'ref struct no longer allowed': [c('public void F<T>(T a) where T : allows ref struct { }'), c('public void F<T>(T a) { }'), 9],
+  'ref struct no longer allowed in a type': ['public class G<T> where T : allows ref struct { }', 'public class G<T> { }', 9],
+  'extension member removed': ['public static class X { extension(string s) { public int A => 1; public int B => 2; } }', 'public static class X { extension(string s) { public int A => 1; } }', 10],
   'member of a class nested in a generic one': ['public class O<T> { public class N { public int F() => 1; } }', 'public class O<T> { public class N { } }'],
 };
 const HARMLESS = {
   'method added': [c(''), c('public int F() => 1;')],
   'setter added': [c('public int Size { get; }'), c('public int Size { get; set; }')],
+  'ref struct allowed': [c('public void F<T>(T a) { }'), c('public void F<T>(T a) where T : allows ref struct { }'), 9],
+  'extension member added': ['public static class X { extension(string s) { public int A => 1; } }', 'public static class X { extension(string s) { public int A => 1; public int B => 2; } }', 10],
   'class no longer sealed': ['public sealed class C { }', 'public class C { }'],
   'struct made readonly': ['public struct S { }', 'public readonly struct S { }'],
   'method made virtual': [c('public int F() => 1;'), c('public virtual int F() => 1;')],
@@ -67,13 +75,13 @@ const major = Number((sdk.stdout ?? '').split('.')[0]);
 test('ApiLines.cs: a break takes a line away, a gain does not', { skip: major >= 8 ? false : 'no .NET SDK 8 or later' }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'pm-api-'));
   try {
-    const all = Object.entries({ ...BREAKS, ...HARMLESS });
+    const all = Object.entries({ ...BREAKS, ...HARMLESS }).filter(([, pair]) => major >= (pair[2] ?? 8)); // the SDK that has the syntax
     const lib = [1, 2].map((v) => all.map(([, pair], i) => `namespace V${v}.K${i}_ { ${pair[v - 1]} }`).join('\n')).join('\n');
     writeFileSync(join(dir, 'Lib.cs'), `${lib}\n`);
     writeFileSync(join(dir, 'Main.cs'), 'foreach (var line in ApiLines.List(typeof(Program).Assembly)) System.Console.WriteLine(line);\n');
     writeFileSync(join(dir, 'nuget.config'), '<configuration><packageSources><clear /></packageSources></configuration>\n');
     for (const f of ['Directory.Build.props', 'Directory.Build.targets', 'Directory.Packages.props']) writeFileSync(join(dir, f), '<Project />\n');
-    writeFileSync(join(dir, 'list.csproj'), `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net${major}.0</TargetFramework><LangVersion>latest</LangVersion>`
+    writeFileSync(join(dir, 'list.csproj'), `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net${major}.0</TargetFramework><LangVersion>latest</LangVersion><AllowUnsafeBlocks>true</AllowUnsafeBlocks>`
       + `<UseAppHost>false</UseAppHost><NuGetAudit>false</NuGetAudit><NoWarn>CS0067;CS0169;CS0649</NoWarn></PropertyGroup><ItemGroup><Compile Include="${LISTER}" /></ItemGroup></Project>\n`);
     mkdirSync(join(dir, 'out'));
     const build = spawnSync('dotnet', ['build', '-c', 'Release', '-v', 'q', '-nodeReuse:false', '-o', join(dir, 'out')], { cwd: dir, encoding: 'utf8', timeout: 180000 });

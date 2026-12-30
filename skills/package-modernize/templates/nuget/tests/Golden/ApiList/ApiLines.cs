@@ -6,8 +6,11 @@
 //
 // How to read a missing line: something a caller may rely on is gone or different.
 // A gain that takes nothing away (a setter, a class no longer sealed, a struct made readonly) is a line of its own, so it
-// only adds. Two harmless changes still show as gone: a member moved to a base class, and a constraint or `abstract` lifted.
-// Not in the list: nullable annotations, tuple element names, `dynamic`, the notnull constraint, attributes, exceptions.
+// only adds. Three harmless changes still show as gone: a member moved to a base class, a constraint or `abstract` lifted, and
+// a type moved to another assembly that this one forwards to.
+// Not in the list: nullable annotations, tuple element names, `dynamic`, the notnull constraint, `scoped`, attributes such as
+// CallerMemberName, exceptions. .NET Framework reads a function pointer as IntPtr, so only a list written on .NET 8+ has it.
+// Write and compare a list on one runtime: the framework's own base types bring other interfaces on another.
 
 #nullable enable
 
@@ -25,7 +28,7 @@ internal static class ApiLines
     internal static List<string> List(Assembly asm)
     {
         var lines = new List<string>();
-        foreach (var t in asm.GetTypes().Where(Visible))
+        foreach (var t in Types(asm).Where(Visible))
         {
             if (t.IsEnum)
             {
@@ -39,6 +42,20 @@ internal static class ApiLines
 
         lines.Sort(StringComparer.Ordinal);
         return lines;
+    }
+
+    private static Type[] Types(Assembly asm)
+    {
+        try
+        {
+            return asm.GetTypes();
+        }
+        catch (ReflectionTypeLoadException e)
+        {
+            // Its own message names nothing. A short list would pass for a small API, so stop.
+            var why = e.LoaderExceptions.Where(x => x != null).Select(x => x!.Message).Distinct();
+            throw new InvalidOperationException("Cannot list " + asm.GetName().Name + ": put what it needs beside it. " + string.Join(" ", why), e);
+        }
     }
 
     private static void AddEnum(Type t, List<string> lines)
@@ -83,6 +100,8 @@ internal static class ApiLines
             lines.Add(self + " varies " + ((a.GenericParameterAttributes & GenericParameterAttributes.Covariant) != 0 ? "out " : "in ") + a.Name);
         }
 
+        AddRefStructs(self, "", t.GetGenericArguments(), lines);
+
         var readOnly = t.IsValueType && Has(t, "System.Runtime.CompilerServices.IsReadOnlyAttribute");
         if (readOnly)
         {
@@ -108,6 +127,7 @@ internal static class ApiLines
             var call = m.Name + (args.Length > 0 ? "<" + string.Join(", ", args.Select(a => a.Name)) + ">" : "") + "(" + Params(m.GetParameters()) + ")";
             lines.Add(self + " method " + Modifiers(m) + (ext ? "extension " : "") + Returned(m.ReturnParameter) + " " + call + Constraints(args) + Obsolete(m));
             AddPromises(self, call, m, readOnly, lines);
+            AddRefStructs(self, " in " + call, args, lines);
         }
 
         foreach (var p in t.GetProperties(Declared))
@@ -173,7 +193,8 @@ internal static class ApiLines
         var t = m.DeclaringType!;
         if (t.IsInterface)
         {
-            if (!m.IsAbstract && !m.IsStatic)
+            // A static member too: `static abstract` in its place breaks the callers of I.F().
+            if (!m.IsAbstract)
             {
                 lines.Add(self + " has a default body for " + call);
             }
@@ -186,6 +207,15 @@ internal static class ApiLines
         if (t.IsValueType && !m.IsStatic && !readOnlyStruct && Has(m, "System.Runtime.CompilerServices.IsReadOnlyAttribute"))
         {
             lines.Add(self + " does not change in " + call);
+        }
+    }
+
+    // `allows ref struct` gives callers more, so it is a line that can go and not a part of the constraints.
+    private static void AddRefStructs(string self, string where, Type[] args, List<string> lines)
+    {
+        foreach (var a in args.Where(a => a.IsGenericParameter && ((int)a.GenericParameterAttributes & 0x20) != 0))
+        {
+            lines.Add(self + " takes a ref struct as " + a.Name + where);
         }
     }
 
@@ -358,6 +388,7 @@ internal static class ApiLines
             return Regex.Replace(def.FullName ?? def.Name, "`[0-9]+", "") + "<" + string.Join(", ", t.GetGenericArguments().Select(Name)) + ">";
         }
 
-        return t.FullName ?? t.Name;
+        // A function pointer has neither a full name nor a name.
+        return t.FullName ?? (t.Name.Length > 0 ? t.Name : t.ToString());
     }
 }
