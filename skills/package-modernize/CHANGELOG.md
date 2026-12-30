@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261229-1 · 2026-12-29 · No answer from a registry is not an answer (1.0.4)
+- because: with the npm registry unreachable `check-next-tag-npm.sh` said "lodash: not found" and exited 0, so no stale tag; `survey-npm.sh` listed npm's own error message as a dependency called `error`; `verify-registry-npm.sh` printed "PASS not deprecated"; `survey-nuget.sh` took its own "parse failed" line for seven versions; `nuget-latest.py` called every HTTP error "not on nuget.org". The same fault as C-20261222-3
+- files: scripts/npm-read.sh (new, shared by the three npm scripts), check-next-tag-npm.sh, survey-npm.sh, verify-registry-npm.sh, preflight-tag-npm.sh, survey-nuget.sh, nuget-latest.py, README.md; tests/registry-down.test.mjs (new)
+- "Not found" is now said for E404 (404 on nuget.org) only. Anything else is named with npm's code and ends with exit code 2: not checked. A finding still wins (1). `preflight-tag-npm.sh` says that a tag is free only when origin answered. With the registries up the output on four packages is the same as before, line for line.
+
 ### C-20261222-3 · 2026-12-22 · post-merge-cleanup.sh stops when it cannot read the alerts (1.0.3)
 - because: on a repository with Dependabot alerts switched off it printed "open Dependabot alerts: 0" and went on; the same fault as in L-069 `cloud-session-access-check`
 - files: scripts/post-merge-cleanup.sh, scripts/README.md

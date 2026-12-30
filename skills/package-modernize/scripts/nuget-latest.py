@@ -1,6 +1,6 @@
 """Latest listed stable version of each NuGet id with its publish date and age, from the registration index.
 
-Usage: python nuget-latest.py ID [ID ...]   (exit 1 when an id is not on nuget.org, 2 with no id)
+Usage: python nuget-latest.py ID [ID ...]   (exit 1 when an id is not on nuget.org, 2 with no id or when nuget.org gave no answer)
 Flags a version younger than three days (the install cooldown: use the previous one, printed beside it), and shows
 whether the version carries a vulnerability or a deprecation. Reads the registration index, not the flat container,
 which also lists unlisted versions (FSharp.Core 11.0.100 on 2026-09-27). First used on CachingServiceWithAOPSupport,
@@ -8,14 +8,14 @@ which also lists unlisted versions (FSharp.Core 11.0.100 on 2026-09-27). First u
 """
 import datetime
 import gzip
+import http.client
 import json
 import sys
-import urllib.error
 import urllib.request
 
 
 def fetch(url):
-    raw = urllib.request.urlopen(url).read()
+    raw = urllib.request.urlopen(url, timeout=60).read()
     try:
         raw = gzip.decompress(raw)
     except OSError:
@@ -33,13 +33,17 @@ def main():
     for pid in ids:
         try:
             index = fetch("https://api.nuget.org/v3/registration5-gz-semver2/%s/index.json" % pid.lower())
-        except urllib.error.HTTPError as e:
-            print("%-45s not on nuget.org (HTTP %d): check the id before installing it" % (pid, e.code))
-            status = 1
+            pages = [page.get("items") or fetch(page["@id"])["items"] for page in index["items"]]
+        except (OSError, http.client.HTTPException, ValueError) as e:      # HTTPError and URLError are OSErrors
+            if getattr(e, "code", None) == 404:
+                print("%-45s not on nuget.org (HTTP 404): check the id before installing it" % pid)
+                status = 1
+            else:
+                print("%-45s NOT READ, nuget.org gave no answer (%s)" % (pid, e))
+                status = status or 2
             continue
         rows = []
-        for page in index["items"]:
-            items = page.get("items") or fetch(page["@id"])["items"]
+        for items in pages:
             for it in items:
                 c = it["catalogEntry"]
                 if "-" in c["version"] or not c.get("listed", True):

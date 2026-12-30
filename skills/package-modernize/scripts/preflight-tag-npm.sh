@@ -15,17 +15,20 @@ fail=0
 pass() { printf 'PASS  %s\n' "$1"; }
 bad() { printf 'FAIL  %s\n' "$1"; fail=1; }
 
-git -C "$DIR" fetch -q origin --tags 2>/dev/null
+git -C "$DIR" fetch -q origin --tags 2>/dev/null || bad "origin did not answer (git fetch): the branch and tag checks below compare with an old copy of it"
 branch=$(git -C "$DIR" rev-parse --abbrev-ref HEAD)
 default=$(git -C "$DIR" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
 [ -z "$default" ] && default=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name 2>/dev/null)
 [ "$branch" = "$default" ] && pass "on the default branch ($branch)" || bad "on $branch, not the default branch ($default)"
 [ -z "$(git -C "$DIR" status --porcelain)" ] && pass "working tree clean" || bad "uncommitted changes: $(git -C "$DIR" status --porcelain | head -3 | tr '\n' ' ')"
 [ "$(git -C "$DIR" rev-parse HEAD)" = "$(git -C "$DIR" rev-parse "origin/$branch" 2>/dev/null)" ] && pass "level with origin/$branch" || bad "HEAD differs from origin/$branch (push or pull first)"
-if git -C "$DIR" rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null || git -C "$DIR" ls-remote --exit-code --tags origin "v$VERSION" >/dev/null 2>&1; then
+git -C "$DIR" ls-remote --exit-code --tags origin "v$VERSION" >/dev/null 2>&1; remote=$?      # 2: no such tag, 128: no answer
+if [ $remote -eq 0 ] || git -C "$DIR" rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
   bad "tag v$VERSION already exists (pick the next prerelease number)"
-else
+elif [ $remote -eq 2 ]; then
   pass "tag v$VERSION is free"
+else
+  bad "tag v$VERSION: not known whether it is free, origin did not answer"
 fi
 
 cl="$DIR/CHANGELOG.md"

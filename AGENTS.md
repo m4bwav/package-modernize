@@ -6,6 +6,7 @@ Read [README.md](README.md) first. The skill is [skills/package-modernize/SKILL.
 - Evergreen unit in pointer mode: before editing the skill read `skills/package-modernize/evergreen.json`; if `next_due` has passed or `contradiction` is set, say so and refresh after the task (`evergreen-refresh`); if `tests.failing` is non-empty, run `evergreen-tune` after the task. Every edit to SKILL.md or a reference gets a `C-` entry in its CHANGELOG.md citing an `R-`, `L-` or `T-` id or "user request", and a description edit re-runs the trigger cases.
 - Registry facts (trusted publishing, staging, provenance, deprecation, audit tools, supported versions) carry the date they were checked, in the reference file and in RESEARCH.md. Re-verify any older than three months before a run relies on it. Coverage words are exact: "complete" means finished runs, "from N runs plus docs" means partly, "docs only" means unverified until a run uses it.
 - Templates come from finished runs, not from memory. When a run changes a template, the change lands here with the run's date and the reason, and `templates/README.md` names the run.
+- `npm test` runs `tests/`: what the scripts say when a registry or a remote does not answer (about a minute, no network). A script that reads one never turns silence into "not found", "none" or "free".
 - Scripts stay dependency-free: bash for Git Bash and POSIX shells, Node 20 or later for the `.mjs` files, no npm installs, no writes to a registry.
 - No AI attribution in commits, pull requests or files.
 

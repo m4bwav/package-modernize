@@ -2,14 +2,21 @@
 # Survey an npm package before planning (package-modernize, Phase 0). Read-only: registry and GitHub queries only.
 # Usage: survey-npm.sh PACKAGE [OWNER/REPO]   (the repo defaults to the one in the registry's repository.url)
 # Needs: npm, curl, gh (logged in). Redirect into ai-docs/notes/ and cite it from the plan's survey table.
+# Exit 2 when npm gives no answer: a survey of an unreachable registry reads like one of a package without versions.
 set -u
 PKG="${1:?usage: survey-npm.sh PACKAGE [OWNER/REPO]}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$HERE/npm-read.sh"
 
 section() { printf '\n## %s\n$ %s\n' "$1" "$2"; }
 run() { section "$1" "$2"; eval "$2" 2>&1 || printf '(command failed: exit %s)\n' "$?"; }
 
 printf '# npm survey: %s (%s)\n' "$PKG" "$(date -u +%Y-%m-%dT%H:%MZ)"
+npm_read "$PKG" version
+case $? in
+  1) printf '\n%s is not on the registry: what follows about npm is empty for that reason.\n' "$PKG" ;;
+  2) printf '\nNOT SURVEYED: npm said %s\nTry `npm ping`, then run this again. The GitHub side alone: survey-github.sh %s\n' "$WHY" "${2:-OWNER/REPO}"; exit 2 ;;
+esac
 
 run "Registry metadata" "npm view $PKG name version dist-tags time.created time.modified license author repository.url homepage main module types exports bin engines dependencies peerDependencies deprecated"
 run "All published versions with dates" "npm view $PKG time --json"
@@ -23,10 +30,14 @@ run "Dependents by name: public repositories whose package.json names it (the re
 run "Tarball file list of the published version" "npm pack $PKG --dry-run --json 2>/dev/null | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const [p]=JSON.parse(s);console.log(p.size+\" bytes, \"+p.entryCount+\" files\");for(const f of p.files)console.log(\" \"+f.path+\" \"+f.size)})'"
 
 section "Runtime dependencies: how far behind" "npm view <dep> version time.modified deprecated"
-deps=$(npm view "$PKG" dependencies --json 2>/dev/null)
-if [ -n "$deps" ] && [ "$deps" != "null" ]; then
+npm_read "$PKG" dependencies; got=$?
+deps="$OUT"
+if [ $got -ne 0 ]; then
+  echo "(NOT READ: npm said $WHY)"
+elif [ -n "$deps" ] && [ "$deps" != "null" ]; then
   echo "$deps" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const [n,r] of Object.entries(JSON.parse(s)))console.log(n+" "+r)})' | while read -r dep range; do
-    latest=$(npm view "$dep" version 2>/dev/null); modified=$(npm view "$dep" time.modified 2>/dev/null); deprecated=$(npm view "$dep" deprecated 2>/dev/null)
+    npm_read "$dep" version || { printf '%s: wanted %s, latest NOT READ (npm said %s)\n' "$dep" "$range" "$WHY"; continue; }
+    latest=${OUT//\"/}; modified=$(npm view "$dep" time.modified 2>/dev/null); deprecated=$(npm view "$dep" deprecated 2>/dev/null)
     printf '%s: wanted %s, latest %s (modified %s)%s\n' "$dep" "$range" "$latest" "${modified:0:10}" "${deprecated:+, DEPRECATED: $deprecated}"
   done
 else

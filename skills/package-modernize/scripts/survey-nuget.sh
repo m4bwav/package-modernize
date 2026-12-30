@@ -3,6 +3,7 @@
 # Usage: survey-nuget.sh PACKAGE_ID [OWNER/REPO]
 # Needs: curl, node (for JSON), gh (logged in). The API URLs are NuGet's documented V3 protocol resources
 # (learn.microsoft.com/nuget/api/overview), checked live on 2026-09-25 against JsonPrettyPrinter.
+# Exit 2 when the package index cannot be read (offline, a blocked host): the rest would read like an empty package.
 set -u
 ID="${1:?usage: survey-nuget.sh PACKAGE_ID [OWNER/REPO]}"
 LOWER=$(printf '%s' "$ID" | tr '[:upper:]' '[:lower:]')
@@ -15,7 +16,13 @@ json() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const 
 printf '# NuGet survey: %s (%s)\n' "$ID" "$(date -u +%Y-%m-%dT%H:%MZ)"
 
 section "Versions (flat container, includes unlisted)" "curl -s https://api.nuget.org/v3-flatcontainer/$LOWER/index.json"
-curl -s "https://api.nuget.org/v3-flatcontainer/$LOWER/index.json" | json 'console.log(r.versions.join(" "))'
+index=$(curl -s -w '\n%{http_code}' "https://api.nuget.org/v3-flatcontainer/$LOWER/index.json")
+code=${index##*$'\n'}; index=${index%$'\n'*}
+case "$code" in
+  200) printf '%s' "$index" | json 'console.log(r.versions.join(" "))' ;;
+  404) printf '(%s is not on nuget.org: what follows about nuget.org is empty for that reason)\n' "$ID"; index='{"versions":[]}' ;;
+  *) printf 'NOT SURVEYED: api.nuget.org gave no answer (HTTP %s). Run this again when it does. The GitHub side alone: survey-github.sh %s\n' "$code" "${2:-OWNER/REPO}"; exit 2 ;;
+esac
 
 section "Search entry: total downloads, verified owner, listed versions" "curl -s 'https://azuresearch-usnc.nuget.org/query?q=packageid:$ID&prerelease=true'"
 search=$(curl -s "https://azuresearch-usnc.nuget.org/query?q=packageid:$ID&prerelease=true")
@@ -39,7 +46,7 @@ curl -s --compressed "https://api.nuget.org/v3/registration5-gz-semver2/$LOWER/i
 section "Package files of every version, newest ten (nupkg is a zip); a DLL outside lib/ installs nothing" "curl -s -o pkg.nupkg https://api.nuget.org/v3-flatcontainer/$LOWER/<version>/$LOWER.<version>.nupkg; unzip -l pkg.nupkg"
 # Every version, not only the latest: CachingServiceWithAOPSupport 1.0.0 packed its DLL under bin/Debug, so it installed
 # no reference at all, and only its own file list showed it (L-078 `survey-every-version-nupkg`, 2026-09-27).
-versions=$(curl -s "https://api.nuget.org/v3-flatcontainer/$LOWER/index.json" | json 'console.log(r.versions.slice(-10).join(" "))')
+versions=$(printf '%s' "$index" | json 'console.log(r.versions.slice(-10).join(" "))')
 latest=${versions##* }
 tmp=$(mktemp -d)
 for v in $versions; do
@@ -65,6 +72,7 @@ rm -rf "$tmp"
 REPO="${2:-}"
 if [ -z "$REPO" ]; then
   REPO=$(curl -s "https://azuresearch-usnc.nuget.org/query?q=packageid:$ID" | json 'const u=(r.data[0]||{}).projectUrl||""; const m=u.match(/github\.com\/([^\/]+\/[^\/.]+)/); console.log(m?m[1]:"")')
+  case "$REPO" in "("*) printf '\n(project URL not read: the search API gave no answer)\n'; REPO="" ;; esac
 fi
 if [ -n "$REPO" ]; then
   printf '\n# GitHub side (%s)\n' "$REPO"

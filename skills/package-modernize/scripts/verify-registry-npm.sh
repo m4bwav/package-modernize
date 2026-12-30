@@ -3,22 +3,33 @@
 # Usage: verify-registry-npm.sh PACKAGE VERSION [OWNER/REPO]
 # Prints: dist-tags; whether VERSION exists, its provenance predicate and any deprecation message on it; a scratch install
 # with `npm audit signatures` and a require()/import smoke line plus the bin's --version; with OWNER/REPO, the GitHub Release
-# and a verify-published.yml run for VERSION through watch-run.sh. Exit 1 if any check fails. Read-only on the registry.
+# and a verify-published.yml run for VERSION through watch-run.sh. Exit 1 if any check fails, 2 if npm gives no answer. Read-only on the registry.
 set -u
 PKG="${1:?usage: verify-registry-npm.sh PACKAGE VERSION [OWNER/REPO]}"
 VERSION="${2:?version}"
 REPO="${3:-}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/npm-read.sh"
 fail=0
 bad() { printf 'FAIL  %s\n' "$1"; fail=1; }
 
+npm_read "$PKG@$VERSION" version
+[ $? -eq 2 ] && { echo "NOT CHECKED: npm said $WHY"; exit 2; }
+if [ "${OUT//\"/}" != "$VERSION" ]; then      # nothing below can hold then, and an empty answer would pass as "not deprecated"
+  bad "$PKG@$VERSION not found"
+  npm view "$PKG" dist-tags 2>/dev/null
+  echo "NOT VERIFIED"
+  exit 1
+fi
 echo "\$ npm view $PKG dist-tags"; npm view "$PKG" dist-tags
-v=$(npm view "$PKG@$VERSION" version 2>/dev/null)
-[ "$v" = "$VERSION" ] && echo "PASS  $PKG@$VERSION is on the registry" || bad "$PKG@$VERSION not found"
+echo "PASS  $PKG@$VERSION is on the registry"
 pred=$(npm view "$PKG@$VERSION" dist.attestations.provenance.predicateType 2>/dev/null)
 [ -n "$pred" ] && echo "PASS  provenance $pred" || bad "no provenance attestation on $VERSION"
-dep=$(npm view "$PKG@$VERSION" deprecated 2>/dev/null)
-[ -z "$dep" ] && echo "PASS  $VERSION is not deprecated" || bad "$VERSION is deprecated: $dep"
+if npm_read "$PKG@$VERSION" deprecated; then
+  [ -z "$OUT" ] && echo "PASS  $VERSION is not deprecated" || bad "$VERSION is deprecated: $OUT"
+else
+  bad "deprecation not read: npm said $WHY"
+fi
 
 scratch=$(mktemp -d)
 ( cd "$scratch" && npm init -y >/dev/null && npm i -s "$PKG@$VERSION" >/dev/null 2>&1 ) || bad "npm install $PKG@$VERSION in $scratch"
