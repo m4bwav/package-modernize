@@ -130,7 +130,7 @@ for (const compiler of ['typescript', ...TYPESCRIPT_VERSIONS.map(version => `typ
   for (const fixture of TYPE_FIXTURES) {
     test(`${fixture}: the declaration files type-check with ${compiler}`, async t => {
       const {version} = require(path.join(workspace, 'node_modules', compiler, 'package.json'));
-      const major = Number.parseInt(version, 10);
+      const major = Number(version.split('.', 1)[0]);
       if (fixture === 'ts-node10' && major >= 7) {
         t.skip('TypeScript 7 removed this resolution mode');
         return;
@@ -140,7 +140,7 @@ for (const compiler of ['typescript', ...TYPESCRIPT_VERSIONS.map(version => `typ
       // The node10 fixture silences the deprecation of TypeScript 6; an older compiler takes its own number only.
       const older = fixture === 'ts-node10' && major < 6 ? ['--ignoreDeprecations', '5.0'] : [];
       const result = await node([tsc, '--project', fixture, ...older], workspace);
-      assert.equal(result.code, 0, `TypeScript ${version}\n${result.output}`);
+      t.assert.strictEqual(result.code, 0, `TypeScript ${version}\n${result.output}`);
     });
   }
 }
