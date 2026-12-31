@@ -47,6 +47,11 @@ jobs:
         run: npm audit signatures
       - name: No vulnerable runtime dependency (the package has none)
         run: npm audit --omit=dev
+      # TEMPLATE: for a package with a bin or with Node calls; the same major as engines.node. Last, because it changes node_modules.
+      - name: The source needs no Node API newer than the oldest supported Node
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts @types/node@20
+          npx tsc --noEmit
 
   package:
     name: package shape and coverage

@@ -83,6 +83,19 @@ test('the declaration files need no Node types', async () => {
   }
 });
 
+// TEMPLATE: types that callers have no use for by name, each with its reason.
+const INTERNAL_TYPES = [];
+
+// A type in an exported signature is public already; without its name a caller has to dig it out with Parameters or ReturnType.
+test('every type the declaration files use can be imported by name', async () => {
+  const types = (await read('dist/index.d.mts')).replaceAll(/\/\*[\s\S]*?\*\//gu, '');
+  const declared = [...types.matchAll(/^(?:declare\s+)?(?:abstract\s+)?(?:const\s+)?(?:class|enum|interface|type)\s+([\w$]+)/gmu)].map(match => match[1]);
+  const lists = [...types.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}/gmu)];
+  assert.ok(lists.length > 0, 'without an export list every declaration is exported');
+  const exported = new Set(lists.flatMap(match => match[1].split(',')).map(name => name.trim().replace(/^type\s+/u, '').split(/\s+/u)[0]));
+  assert.deepEqual(declared.filter(name => !exported.has(name)), INTERNAL_TYPES);
+});
+
 test('the declaration files for ESM and CommonJS describe the same API', async () => {
   const [esm, cjs] = await Promise.all([read('dist/index.d.mts'), read('dist/index.d.cts')]);
   assert.equal(esm, cjs);

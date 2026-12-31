@@ -2,5 +2,7 @@
 rules:
   adhoc-packages:
     # verify-published installs the version just published from the registry, outside any lockfile: that is what it verifies.
+    # ci.yml reads the types of the oldest Node, declaration files only, in a job that publishes nothing.
     ignore:
+      - ci.yml
       - verify-published.yml

@@ -71,6 +71,18 @@ Best sources (primary first): docs.npmjs.com and github.blog/changelog; learn.mi
 
 ## Findings log
 
+### R-20261231-1 · 2026-12-31 · What the declaration file promises, and to whom
+- Summary: Vanderkam, *Effective TypeScript* (2nd ed., 2024), items 55, 66, 67 and 76: a published declaration file meets other compilers, and only its owner can mend it; a type named in an exported signature is public already, so export it by name; check against the oldest environment you promise. The template compiled its fixtures with its own TypeScript 6.0.3 only, which 23 percent of the week's downloads use (npm's per-version counts, 448 million: 5.x 52, 6.x 23, 7.x 22 percent).
+- Measured on eight packages made with this template, six compilers and four resolution modes: all green on 5.4, 5.9, 6.0 and 7.1 (7 has no node10 mode); on 4.9 all red and on 5.0 all but the bundler mode, most of them inside @types/node 24. Planted: a function that returns a `Uint8Array<ArrayBuffer>`, green on the old template, red on the 5.4 leg in all four modes. Held out, 33 popular packages under four compilers: ky and fflate are red on 5.4 and green on 5.9, 6.0 and 7.1, for that same type.
+- Types without a name: 12 in three of the eight packages, two of them the type of a public option and part of a return type. The pattern of the shape test agrees with the compiler's own list on 65 of 65 published declaration files with an export list (480 types).
+- Oldest Node: `fs.globSync` planted in the source of five packages that promise Node 20 compiled with the template's types and was reported with `@types/node@20`; the five are green without it.
+- Both builds in one process: get-title-at-url's error class from the CommonJS build is not an instance of the ES module's (after Despoudis, *TypeScript 4 Design Patterns and Best Practices*, 2021, ch. 3: a module's single instance is one per file).
+- Not taken over: the book's advice against a type-test helper of one's own. With every export replaced by `any` the type fixtures of all eight packages went red, so the template's helper does its work.
+- Track: practice, tooling
+- Sources: the two books; https://api.npmjs.org/versions/typescript/last-week; own measurements
+- Magnitude: 0.4
+- Applied: C-20261231-1
+
 ### R-20261230-1 · 2026-12-30 · Which breaking changes of a .NET API package validation reports
 - Summary: Cwalina, Barton and Abrams, *Framework Design Guidelines* (3rd ed., 2020), appendix D sorts changes to an assembly by what they break: a program already built, the next compile, or its answer after a recompile. 43 such changes, most of them from it, then 12 more as a held-out set, were each built as a small library in two versions with a caller, and the caller was run against the new version as built and after a recompile. Package validation (SDK 10.0.401 against a baseline package; the ApiCompat tool 11.0.101 agrees) is silent on 20 of 43 and 6 of 12, among them seven where the old build throws. `ApiCompatEnableRuleCannotChangeParameterName` brings that to 18 and 6; strict mode also reports every harmless addition. The old list template showed nothing for 20 of 43 and 6 of 12 and stopped on one; the new one shows all 55 (4 as an added line only: a new abstract or interface member, two overloads).
 - Real packages: Markdig 0.41.3 to 1.8.0 (the old lister stopped), AngleSharp 1.5.2 to 1.11.2 (two constructor parameters renamed, which validation leaves out by default), Newtonsoft.Json 9.0.1 to 13.0.3. Every removal that ApiCompat named was in the list; its one other finding on Markdig, a lost `virtual`, is a member that is still overridable. 163 of the runtime's own System assemblies list without an error. The list from .NET Framework 4.8 and from .NET 10 is the same for one package.
