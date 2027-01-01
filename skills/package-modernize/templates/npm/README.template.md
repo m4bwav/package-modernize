@@ -6,7 +6,7 @@
 
 {{ONE_PARAGRAPH: what it does, in the words a searcher would use.}}
 
-- TypeScript types, ES module and CommonJS builds, no dependencies.
+- TypeScript types (TypeScript 5.4 and later), ES module and CommonJS builds, no dependencies.
 - Node 20 and later, browsers, Bun, Deno and workers: the library uses nothing but plain JavaScript.
 
 ## Install

@@ -28,6 +28,9 @@ const golden = fileURLToPath(new URL('../golden/{{OLD_VERSION}}.json', import.me
 
 const RUNTIME_FIXTURES = ['esm-node', 'cjs-node'];
 const TYPE_FIXTURES = ['ts-nodenext-esm', 'ts-nodenext-cjs', 'ts-bundler', 'ts-node10'];
+// The compilers of consumers, beside the repository's own. The declarations are written by one TypeScript and read by all of these: the oldest
+// one the README promises, the last 5.x and the newest. TEMPLATE: raise the first when it leaves the support window, and say so in the README.
+const TYPESCRIPT_VERSIONS = ['5.4', '5.9', 'latest'];
 const RUNTIME_NAMES = {bun: 'Bun', deno: 'Deno'};
 
 const registryPackage = process.env.CONSUMER_PACKAGE;
@@ -87,9 +90,10 @@ before(async () => {
   await writeFile(path.join(workspace, 'package.json'), `${JSON.stringify({name: 'consumer-workspace', private: true}, undefined, 2)}\n`);
   const typescript = require('typescript/package.json').version;
   const nodeTypes = require('@types/node/package.json').version;
+  const others = TYPESCRIPT_VERSIONS.map(version => `typescript-${version}@npm:typescript@${version}`).join(' ');
   // --prefer-offline only for a tarball: a registry install must see a version published minutes ago.
   const offline = spec.endsWith('.tgz') ? ' --prefer-offline' : '';
-  await mustSucceed('npm install', shell(`npm install --no-audit --no-fund${offline} "${spec}" typescript@${typescript} @types/node@${nodeTypes}`, workspace));
+  await mustSucceed('npm install', shell(`npm install --no-audit --no-fund${offline} "${spec}" typescript@${typescript} @types/node@${nodeTypes} ${others}`, workspace));
 
   for (const fixture of [...RUNTIME_FIXTURES, ...TYPE_FIXTURES]) {
     await cp(path.join(fixtures, fixture), path.join(workspace, fixture), {recursive: true});
@@ -122,12 +126,23 @@ test('cjs-node: require() from a CommonJS module, as old callers used it', async
   assert.equal(result.stdout.trim(), 'cjs-node ok');
 });
 
-for (const fixture of TYPE_FIXTURES) {
-  test(`${fixture}: the declaration files type-check`, async () => {
-    const tsc = path.join(workspace, 'node_modules', 'typescript', 'bin', 'tsc');
-    const result = await node([tsc, '--project', fixture], workspace);
-    assert.equal(result.code, 0, result.output);
-  });
+for (const compiler of ['typescript', ...TYPESCRIPT_VERSIONS.map(version => `typescript-${version}`)]) {
+  for (const fixture of TYPE_FIXTURES) {
+    test(`${fixture}: the declaration files type-check with ${compiler}`, async t => {
+      const {version} = require(path.join(workspace, 'node_modules', compiler, 'package.json'));
+      const major = Number(version.split('.', 1)[0]);
+      if (fixture === 'ts-node10' && major >= 7) {
+        t.skip('TypeScript 7 removed this resolution mode');
+        return;
+      }
+
+      const tsc = path.join(workspace, 'node_modules', compiler, 'bin', 'tsc');
+      // The node10 fixture silences the deprecation of TypeScript 6; an older compiler takes its own number only.
+      const older = fixture === 'ts-node10' && major < 6 ? ['--ignoreDeprecations', '5.0'] : [];
+      const result = await node([tsc, '--project', fixture, ...older], workspace);
+      t.assert.strictEqual(result.code, 0, `TypeScript ${version}\n${result.output}`);
+    });
+  }
 }
 
 test('bun: the ES module fixture, golden cases included', {skip: unlessRuntime('bun')}, async () => {

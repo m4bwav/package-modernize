@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261231-1 · 2026-12-31 · The npm template checks the types as callers meet them (1.2.0)
+- because: R-20261231-1
+- files: templates/npm/test/consumers/consumers.test.js (four compilers), templates/npm/test/package/shape.test.js (types without a name), templates/npm/.github/workflows/ci.yml (the types of the oldest Node, last step of the lint job) and .github/zizmor.yml, templates/npm/README.template.md, templates/README.md, references/npm.md ("Types are a promise too")
+- A package made from the older template: copy `TYPESCRIPT_VERSIONS` with its loop and its install line, the shape test with `INTERNAL_TYPES`, and the last step of the lint job. The consumer fixtures take about 10 seconds longer. The rule is tested on nine declaration files in tests/npm-type-names.test.mjs.
+
 ### C-20261230-1 · 2026-12-30 · The API list sees the breaks that package validation does not (1.1.0)
 - because: R-20261230-1. Of 55 changes that break a caller, package validation is silent on 26, and the list was the same before and after for 26, 14 of them the same ones. The lister also stopped with an exception on a class nested in a generic one (Markdig, System.Collections)
 - files: templates/nuget/tests/Golden/ApiList/ApiLines.cs (new, the listing), Program.cs (writes the file), templates/nuget/Library.csproj.template, references/nuget.md (API compatibility row, "Breaks that package validation does not report", public API list, gap table), templates/README.md; tests/api-lines.test.mjs (new, needs a .NET SDK)
