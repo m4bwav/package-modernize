@@ -2,15 +2,24 @@
 
 ![An old dusty wooden shipping crate being rebuilt by robotic arms into a sleek modern metal container, left half old and weathered, right half new and gleaming, workshop](https://raw.githubusercontent.com/m4bwav/package-modernize/master/.github/images/banner.jpg)
 
-An agent skill that takes an old, published library from "last touched years ago" to a verified new release: survey and baseline, a golden capture of the published version's behaviour, a plan with a decisions table, a rewrite on a branch with tests for every artifact, an independent review, CI and repository cleanup (dead webhooks and badges, stale bot pull requests, unanswered issues, leaked tokens), a release rehearsal through the registry's trusted publishing with a human approval, verification from the registry, a GitHub wiki whose examples are verified against the release (written or updated with the [wikiwright](https://github.com/m4bwav/wikiwright) skill), and a handoff. The eight phases are the same for every package system; how each phase is done per system is a reference file. npm is complete, from two finished runs; NuGet is written from two runs plus current docs; PyPI, crates.io, Maven Central and Go modules are documented and marked unverified until a run uses them.
+An agent skill that takes an old, published library from "last touched years ago" to a verified new release: survey and baseline, a golden capture of the published version's behaviour, a plan with a decisions table, a rewrite on a branch with tests for every artifact, an independent review, CI and repository cleanup (dead webhooks and badges, stale bot pull requests, unanswered issues, leaked tokens), a release rehearsal through the registry's trusted publishing with a human approval, verification from the registry, a GitHub wiki whose examples are verified against the release (written or updated with the [wikiwright](https://github.com/m4bwav/wikiwright) skill), and a handoff. The eight phases are the same for every package system; how each phase is done per system is a reference file. npm and NuGet are complete, from finished runs. PyPI has one run up to the merge, and its release path is not yet proven by a publish. crates.io, Maven Central and Go modules are documented and marked unverified until a run uses them.
 
 The skill is [skills/package-modernize/SKILL.md](skills/package-modernize/SKILL.md), an evergreen unit (research refresh on a schedule, changelog, learnings, eval suite) in pointer mode, maintained with the [evergreen plugin](https://github.com/m4bwav/evergreen-protocol). Nothing in the skill publishes: workflows stage or wait for an approval, and the maintainer approves each version on the registry.
+
+What the templates hold a new release to:
+
+- It answers as the published version did. The old answers are recorded before the rewrite, and a script proves that nobody edited the recording.
+- npm: the types work for callers on TypeScript 5.4, 5.9 and the latest, every type in an exported signature can be imported by name, and the code uses nothing newer than the oldest Node it promises.
+- NuGet: the public API is compared with the old version's line by line, including constant values, parameter names and modifiers, and what may be derived from or overridden.
+- A registry that does not answer is reported as "not checked", never as "not found" or "free".
+
+The wiki has [what a run does](https://github.com/m4bwav/package-modernize/wiki/What-A-Run-Does), phase by phase, and the [helper scripts](https://github.com/m4bwav/package-modernize/wiki/Helper-Scripts) that also work alone.
 
 ## Layout
 
 - `skills/package-modernize/SKILL.md`: the phases, the stops, the rules, the shared checklists, and the per-system table.
 - `skills/package-modernize/references/`: one file per package system (npm, nuget, pypi, crates, maven, go) and the plan skeleton.
-- `skills/package-modernize/scripts/`: survey scripts (npm, NuGet, GitHub), golden-capture templates, a line-ending check.
+- `skills/package-modernize/scripts/`: survey scripts (npm, NuGet, GitHub), golden-capture templates, checks for workflows, README images, tags and line endings, and an icon maker.
 - `skills/package-modernize/templates/`: workflows, Dependabot, lint and build configs, AGENTS.md, SECURITY.md, the CLAUDE.md and Copilot pointers, and test scaffolds per system, with `{{PLACEHOLDER}}` tokens.
 - `skills/package-modernize/prompts/`: the kickoff prompt skeleton and the review-subagent prompt.
 - `ai-docs/`: session knowledge for agents (handoff, log, decisions); `AGENTS.md` holds the rules, `CLAUDE.md` imports it.
